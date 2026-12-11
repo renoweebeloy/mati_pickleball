@@ -5,7 +5,9 @@
     }
   },
   "routes": [
-    { "src": "/(.*\\.(?:css|js|png|jpg|jpeg|gif|svg|ico|webp|woff|woff2|ttf|map|json))$", "dest": "/$1" },
+    { "src": "/assets/(.*)", "dest": "/assets/$1" },
+    { "src": "/uploads/(.*)", "dest": "/uploads/$1" },
+    { "src": "/(.*\\.(?:css|js|png|jpg|jpeg|gif|svg|ico|webp|avif|woff|woff2|ttf|map|json))$", "dest": "/$1" },
     { "src": "/(.*)", "dest": "/api/router.php" }
   ]
 }
