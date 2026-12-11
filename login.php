@@ -20,6 +20,13 @@ $rememberedEmail = $_COOKIE['pickle_remember_email'] ?? '';
     <link href="assets/css/matipickle.css" rel="stylesheet">
     <link rel="icon" type="image/jpeg" href="assets/img/favicon.jpg?v=3">
     <link rel="apple-touch-icon" href="assets/img/favicon.jpg?v=3">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://matipickleball.vercel.app/">
+    <meta property="og:title" content="MatiPickle | City of Mati Pickleball Court Finder & Live Map">
+    <meta property="og:description" content="Find, book, and explore Pickleball courts across the City of Mati, Davao Oriental.">
+    <meta property="og:image" content="https://matipickleball.vercel.app/assets/img/favicon.jpg?v=4">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://matipickleball.vercel.app/assets/img/favicon.jpg?v=4">
     <style>
         body{background:#0b1b3f;min-height:100vh;margin:0}
         .auth-shell{min-height:100vh;width:100%}
@@ -40,7 +47,13 @@ $rememberedEmail = $_COOKIE['pickle_remember_email'] ?? '';
         .left-hero h3{font-size:clamp(1.8rem,3vw,2.7rem);line-height:1.12}
         .right-col{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;background:#fff;padding:40px clamp(24px,5vw,80px)!important}
         .right-col>*{width:100%;max-width:540px}
-        @media(max-width:767px){.left-hero,.right-col{min-height:auto}.left-hero{padding:32px 24px}}
+        .mobile-brand{display:flex;align-items:center;gap:10px;margin-bottom:24px}
+        .mobile-brand img{height:38px;border-radius:9px}
+        .mobile-brand span{font-weight:800;font-size:1.25rem;color:#0b1b3f;letter-spacing:-.02em}
+        @media(max-width:767px){
+            body{background:#fff}
+            .right-col{justify-content:flex-start;padding:28px 20px 36px!important}
+        }
         .hero-brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:1.7rem;letter-spacing:-.02em;margin-bottom:20px}
         .hero-brand img{height:52px;border-radius:10px}
         .hero-brand .seal{height:46px;width:46px;border-radius:50%}
@@ -86,19 +99,12 @@ $rememberedEmail = $_COOKIE['pickle_remember_email'] ?? '';
 
         #alertBox{border-radius:12px;display:flex;gap:8px;align-items:flex-start}
     </style>
-    <link rel="icon" type="image/jpeg" href="assets/img/favicon.jpg?v=3">
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="https://matipickleball.vercel.app/">
-    <meta property="og:title" content="MatiPickle | City of Mati Pickleball Court Finder & Live Map">
-    <meta property="og:description" content="Find, book, and explore Pickleball courts across the City of Mati, Davao Oriental.">
-    <meta property="og:image" content="https://matipickleball.vercel.app/assets/img/favicon.jpg?v=4">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:image" content="https://matipickleball.vercel.app/assets/img/favicon.jpg?v=4">
 </head>
 <body>
 <div class="auth-shell">
     <div class="row g-0 auth-card">
-        <div class="col-lg-5 col-md-6 left-hero d-flex flex-column justify-content-between">
+        <!-- Tago sa cellphone (d-none), makita lang sa tablet/desktop (d-md-flex) -->
+        <div class="col-lg-5 col-md-6 left-hero d-none d-md-flex flex-column justify-content-between">
             <div>
                 <div class="hero-brand">
                     <img src="assets/img/logo.png" alt="MatiPickle">
@@ -129,7 +135,16 @@ $rememberedEmail = $_COOKIE['pickle_remember_email'] ?? '';
             </div>
         </div>
 
-        <div class="col-lg-7 col-md-6 right-col p-4 p-md-5">
+        <div class="col-12 col-lg-7 col-md-6 right-col p-4 p-md-5">
+            <!-- Compact header nga makita lang sa cellphone -->
+            <div class="mobile-brand d-flex d-md-none">
+                <img src="assets/img/logo.png" alt="MatiPickle">
+                <span>MatiPickle</span>
+                <a href="player_portal.php" class="ms-auto small fw-semibold text-decoration-none text-secondary">
+                    <i class="bi bi-arrow-left me-1"></i>Map
+                </a>
+            </div>
+
             <div id="alertBox" class="alert d-none small"></div>
 
             <!-- ===================== SIGN IN ===================== -->
