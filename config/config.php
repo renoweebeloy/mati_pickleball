@@ -1,11 +1,42 @@
 <?php
 date_default_timezone_set('Asia/Manila');
 
-define('DB_HOST', 'localhost');
-define('DB_USER', 'root');
-define('DB_PASS', '');
-define('DB_NAME', 'mati_pickleball');
-define('DB_PORT', 3306);
+$env = static function (string $key, $default) {
+    $val = getenv($key);
+    if ($val === false || trim((string)$val) === '') {
+        $val = $_ENV[$key] ?? $_SERVER[$key] ?? '';
+    }
+    $val = trim((string)$val);
+    return $val !== '' ? $val : $default;
+};
+
+define('DB_HOST', $env('DB_HOST', 'gateway01.ap-northeast-1.prod.aws.tidbcloud.com'));
+define('DB_USER', $env('DB_USER', '3k7UJKthWqCsUtU.root'));
+define('DB_PASS', $env('DB_PASS', 'bG9tSxK72NVfFVtK'));
+define('DB_NAME', $env('DB_NAME', 'mati_pickleball'));
+define('DB_PORT', (int)$env('DB_PORT', 4000));
+
+// Auto-detect TLS/SSL CA certificate for TiDB Cloud on Vercel/Linux
+$caCandidates = [
+    '/etc/pki/tls/certs/ca-bundle.crt',
+    '/etc/ssl/certs/ca-bundle.crt',
+    '/etc/ssl/certs/ca-certificates.crt',
+];
+if (function_exists('openssl_get_cert_locations')) {
+    $locs = openssl_get_cert_locations();
+    if (!empty($locs['default_cert_file'])) {
+        $caCandidates[] = $locs['default_cert_file'];
+    }
+}
+$detectedCa = '';
+foreach ($caCandidates as $caPath) {
+    if (is_file($caPath)) {
+        $detectedCa = $caPath;
+        break;
+    }
+}
+define('DB_SSL_CA', $env('DB_SSL_CA', $detectedCa));
+unset($env, $caCandidates, $locs, $detectedCa, $caPath);
 
 define('PICKLE_API_KEY', 'MPB-MATI-2026-KEY99');
 
