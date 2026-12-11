@@ -18,6 +18,8 @@ $rememberedEmail = $_COOKIE['pickle_remember_email'] ?? '';
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="assets/css/matipickle.css" rel="stylesheet">
+    <link rel="icon" type="image/jpeg" href="assets/favicon.jpg?v=2">
+    <link rel="apple-touch-icon" href="assets/favicon.jpg?v=2">
     <style>
         body{background:#0b1b3f;min-height:100vh;margin:0}
         .auth-shell{min-height:100vh;width:100%}
@@ -84,6 +86,7 @@ $rememberedEmail = $_COOKIE['pickle_remember_email'] ?? '';
 
         #alertBox{border-radius:12px;display:flex;gap:8px;align-items:flex-start}
     </style>
+    <link rel="icon" type="image/jpeg" href="assets/favicon.jpg?v=2">
 </head>
 <body>
 <div class="auth-shell">

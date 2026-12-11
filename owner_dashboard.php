@@ -63,6 +63,7 @@ $initial   = strtoupper(mb_substr($ownerName, 0, 1));
         .venue-card{border:1px solid var(--line);border-radius:16px;padding:16px;background:#fff;transition:box-shadow .15s}
         .venue-card:hover{box-shadow:0 10px 24px rgba(15,23,42,.06)}
     </style>
+    <link rel="icon" type="image/jpeg" href="assets/favicon.jpg?v=2">
 </head>
 <body>
 

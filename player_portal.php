@@ -33,6 +33,8 @@ $jsonFlags  = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
     <link href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="assets/css/matipickle.css" rel="stylesheet">
+    <link rel="icon" type="image/jpeg" href="assets/favicon.jpg?v=2">
+    <link rel="apple-touch-icon" href="assets/favicon.jpg?v=2"></style>
     <style>
         .page{max-width:1540px;margin:0 auto;padding:22px 22px 50px}
         .week-card{padding:10px;display:flex;align-items:center;gap:4px}
@@ -101,6 +103,7 @@ $jsonFlags  = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
         .map-list-item{border:1px solid var(--line);border-radius:15px;padding:12px;background:#fff}
         .op-head{background:linear-gradient(135deg,#102655,#1f4a8f);color:#fff;border-radius:16px;padding:15px 17px}
     </style>
+    <link rel="icon" type="image/jpeg" href="assets/favicon.jpg?v=2">
 </head>
 <body>
 
