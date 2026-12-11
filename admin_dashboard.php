@@ -35,8 +35,8 @@ $initial   = strtoupper(mb_substr($fullName, 0, 1));
     <link href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="assets/css/matipickle.css" rel="stylesheet">
-    <link rel="icon" type="image/jpeg" href="assets/favicon.jpg?v=2">
-     <link rel="apple-touch-icon" href="assets/favicon.jpg?v=2">
+    <link rel="icon" type="image/jpeg" href="assets/img/favicon.jpg?v=3">
+    <link rel="apple-touch-icon" href="assets/img/favicon.jpg?v=3">
     <style>
         .welcome{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 22px;position:relative;overflow:hidden}
         .welcome::before{content:"";position:absolute;inset:0 auto 0 0;width:6px;background:var(--purple)}
@@ -60,7 +60,7 @@ $initial   = strtoupper(mb_substr($fullName, 0, 1));
         .popup-photos{display:flex;gap:4px;margin-bottom:8px;border-radius:10px;overflow:hidden}
         .popup-photos img{height:82px;object-fit:cover;flex:1;min-width:0}
     </style>
-    <link rel="icon" type="image/jpeg" href="assets/favicon.jpg?v=2">
+    <link rel="icon" type="image/jpeg" href="assets/img/favicon.jpg?v=3">
 </head>
 <body>
 
