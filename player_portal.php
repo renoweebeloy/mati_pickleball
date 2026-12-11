@@ -35,6 +35,13 @@ $jsonFlags  = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
     <link href="assets/css/matipickle.css" rel="stylesheet">
     <link rel="icon" type="image/jpeg" href="assets/img/favicon.jpg?v=3">
     <link rel="apple-touch-icon" href="assets/img/favicon.jpg?v=3">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://matipickleball.vercel.app/">
+    <meta property="og:title" content="MatiPickle | City of Mati Pickleball Court Finder & Live Map">
+    <meta property="og:description" content="Find, book, and explore Pickleball courts across the City of Mati, Davao Oriental.">
+    <meta property="og:image" content="https://matipickleball.vercel.app/assets/img/favicon.jpg?v=4">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://matipickleball.vercel.app/assets/img/favicon.jpg?v=4">
     <style>
         .page{max-width:1540px;margin:0 auto;padding:22px 22px 50px}
         .week-card{padding:10px;display:flex;align-items:center;gap:4px}
@@ -102,15 +109,9 @@ $jsonFlags  = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
         .gallery-thumb{height:185px;width:100%;object-fit:cover;border-radius:14px;border:1px solid var(--line)}
         .map-list-item{border:1px solid var(--line);border-radius:15px;padding:12px;background:#fff}
         .op-head{background:linear-gradient(135deg,#102655,#1f4a8f);color:#fff;border-radius:16px;padding:15px 17px}
+        .live-clock-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:99px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);color:#fff;font-size:.82rem;font-weight:700;white-space:nowrap}
+        .live-clock-pill i{color:var(--lime)}
     </style>
-    <link rel="icon" type="image/jpeg" href="assets/img/favicon.jpg?v=3">
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="https://matipickleball.vercel.app/">
-    <meta property="og:title" content="MatiPickle | City of Mati Pickleball Court Finder & Live Map">
-    <meta property="og:description" content="Find, book, and explore Pickleball courts across the City of Mati, Davao Oriental.">
-    <meta property="og:image" content="https://matipickleball.vercel.app/assets/img/favicon.jpg?v=4">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:image" content="https://matipickleball.vercel.app/assets/img/favicon.jpg?v=4">
 </head>
 <body>
 
@@ -128,6 +129,11 @@ $jsonFlags  = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
         </nav>
 
         <div class="mp-right">
+            <span class="live-clock-pill" title="Philippine Standard Time (Asia/Manila)">
+                <i class="bi bi-clock-fill"></i>
+                <span id="liveClockText">--:--:-- --</span>
+            </span>
+
             <span class="live-indicator" title="Live court availability, bookings, and notifications auto-sync every 3 seconds">
                 <span class="live-pulse"></span><span class="txt">Live Sync</span>
             </span>
@@ -487,6 +493,21 @@ $.ajaxSetup({
         if (!/^https?:\/\//i.test(s.url) || s.url.indexOf(location.origin) === 0) xhr.setRequestHeader('X-API-KEY', API_KEY);
     }
 });
+
+// Live Philippine Standard Time Clock
+(function updateLiveClock() {
+    const el = document.getElementById('liveClockText');
+    if (el) {
+        el.textContent = new Date().toLocaleTimeString('en-PH', {
+            timeZone: 'Asia/Manila',
+            hour: 'numeric',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: true
+        });
+    }
+    setTimeout(updateLiveClock, 1000);
+})();
 
 $(function () {
     populateBarangaySelect('#filterBarangay', true);
