@@ -104,6 +104,13 @@ $jsonFlags  = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
         .op-head{background:linear-gradient(135deg,#102655,#1f4a8f);color:#fff;border-radius:16px;padding:15px 17px}
     </style>
     <link rel="icon" type="image/jpeg" href="assets/img/favicon.jpg?v=3">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://matipickleball.vercel.app/">
+    <meta property="og:title" content="MatiPickle | City of Mati Pickleball Court Finder & Live Map">
+    <meta property="og:description" content="Find, book, and explore Pickleball courts across the City of Mati, Davao Oriental.">
+    <meta property="og:image" content="https://matipickleball.vercel.app/assets/img/favicon.jpg?v=4">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://matipickleball.vercel.app/assets/img/favicon.jpg?v=4">
 </head>
 <body>
 

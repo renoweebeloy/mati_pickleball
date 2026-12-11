@@ -87,6 +87,13 @@ $rememberedEmail = $_COOKIE['pickle_remember_email'] ?? '';
         #alertBox{border-radius:12px;display:flex;gap:8px;align-items:flex-start}
     </style>
     <link rel="icon" type="image/jpeg" href="assets/img/favicon.jpg?v=3">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://matipickleball.vercel.app/">
+    <meta property="og:title" content="MatiPickle | City of Mati Pickleball Court Finder & Live Map">
+    <meta property="og:description" content="Find, book, and explore Pickleball courts across the City of Mati, Davao Oriental.">
+    <meta property="og:image" content="https://matipickleball.vercel.app/assets/img/favicon.jpg?v=4">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://matipickleball.vercel.app/assets/img/favicon.jpg?v=4">
 </head>
 <body>
 <div class="auth-shell">
