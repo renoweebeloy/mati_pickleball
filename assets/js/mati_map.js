@@ -1,18 +1,54 @@
-/**
- * Shared Role-Aware Mati City Live GPS Map + Turn-by-Turn Navigation + Pinpoint Picker.
- * Supports:
- * - Real-time GPS watchPosition tracking with pulsing blue dot & accuracy ring
- * - Follow-Me camera mode (tracks user walking/running/driving live inside the MatiPickle map)
- * - Auto-Detect Place with clear location-settings modal prompt if GPS is disabled/blocked
- * - Color-coded live pins (Open / Busy / Full / Closed / Maintenance / Pending) with closing time & closed days
- * - In-app OSRM Driving & Walking routing with Turn-by-Turn steps drawer
- * - Interactive Pinpoint Picker for Admin & Court Owner registration modals
- */
+(function injectPaddlePinStyles() {
+    if (document.getElementById('mp-paddle-pin-style')) return;
+    const style = document.createElement('style');
+    style.id = 'mp-paddle-pin-style';
+    style.textContent = `
+        .mp-paddle-pin { background: transparent !important; border: 0 !important; }
+        .mp-paddle-pin svg { display: block; transition: transform .16s ease; transform-origin: bottom center; }
+        .mp-paddle-pin:hover svg { transform: scale(1.15); }
+    `;
+    document.head.appendChild(style);
+})();
+
+function createPaddlePinIcon(color = '#16a34a', size = 1) {
+    const w = Math.round(38 * size);
+    const h = Math.round(50 * size);
+    const safeColor = String(color || '#16a34a');
+    const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 38 50" style="filter:drop-shadow(0 3px 5px rgba(15,23,42,.5));">
+            <rect x="6" y="3" width="26" height="28" rx="8" fill="#ffffff" stroke="${safeColor}" stroke-width="2.6"/>
+            <rect x="9" y="6" width="20" height="22" rx="5.5" fill="none" stroke="#e2e8f0" stroke-width="1.2"/>
+            <circle cx="15" cy="13" r="1.15" fill="#94a3b8"/>
+            <circle cx="23" cy="13" r="1.15" fill="#94a3b8"/>
+            <circle cx="19" cy="17" r="1.15" fill="#94a3b8"/>
+            <circle cx="15" cy="21" r="1.15" fill="#94a3b8"/>
+            <circle cx="23" cy="21" r="1.15" fill="#94a3b8"/>
+            <path d="M13.5 31 L15.5 35 L22.5 35 L24.5 31 Z" fill="#ffffff" stroke="${safeColor}" stroke-width="1.6" stroke-linejoin="round"/>
+            <rect x="15.5" y="34" width="7" height="13" rx="2.2" fill="#ffffff" stroke="#0f172a" stroke-width="1.6"/>
+            <line x1="16.5" y1="37.5" x2="21.5" y2="36.5" stroke="${safeColor}" stroke-width="1.4" stroke-linecap="round"/>
+            <line x1="16.5" y1="40.8" x2="21.5" y2="39.8" stroke="${safeColor}" stroke-width="1.4" stroke-linecap="round"/>
+            <line x1="16.5" y1="44" x2="21.5" y2="43" stroke="${safeColor}" stroke-width="1.4" stroke-linecap="round"/>
+            <circle cx="30" cy="29" r="5" fill="#ffffff" stroke="${safeColor}" stroke-width="2"/>
+            <circle cx="28.6" cy="27.8" r="0.8" fill="${safeColor}"/>
+            <circle cx="31.2" cy="28.1" r="0.8" fill="${safeColor}"/>
+            <circle cx="29.8" cy="30.4" r="0.8" fill="${safeColor}"/>
+        </svg>
+    `;
+
+    return L.divIcon({
+        className: 'mp-paddle-pin',
+        html: svg,
+        iconSize: [w, h],
+        iconAnchor: [Math.round(w / 2), h - 3],
+        popupAnchor: [0, -(h - 5)]
+    });
+}
+
 class MatiLiveMap {
     constructor(opts) {
         this.containerId = opts.containerId;
         this.cardId      = opts.cardId || null;
-        this.role        = opts.role || 'player'; // 'player' | 'owner' | 'admin'
+        this.role        = opts.role || 'player';
         this.bounds      = opts.bounds;
         this.center      = opts.center;
         this.onPosition  = opts.onPosition || null;
@@ -31,7 +67,7 @@ class MatiLiveMap {
         this.followMe = false;
         this.userLat = null;
         this.userLng = null;
-        this.travelMode = 'driving'; // 'driving' | 'foot'
+        this.travelMode = 'driving';
         this.activeDest = null;
         this.lastCourts = [];
     }
@@ -89,12 +125,6 @@ class MatiLiveMap {
             attribution: '&copy; OpenStreetMap contributors', maxZoom: 19
         });
 
-        this.map.on('dragstart', () => {
-            if (this.followMe) {
-                // Keep tracking GPS dot, just let user pan freely unless re-centered
-            }
-        });
-
         setTimeout(() => this.map.invalidateSize(true), 120);
         return this.map;
     }
@@ -150,7 +180,6 @@ class MatiLiveMap {
             this.map.panTo([lat, lng], { animate: true, duration: 0.5 });
         }
 
-        // If user is actively navigating to a court, dynamically refresh route as they move (>30m)
         if (this.activeDest && this._lastRoutePos) {
             const movedKm = MP.haversineKm(this._lastRoutePos[0], this._lastRoutePos[1], lat, lng);
             if (movedKm > 0.03) {
@@ -231,17 +260,12 @@ class MatiLiveMap {
         this.lastCourts.forEach(c => {
             const lat = parseFloat(c.latitude);
             const lng = parseFloat(c.longitude);
-            if (isNaN(lat) || isNaN(lng)) return;
+            if (!Number.isFinite(lat) || !Number.isFinite(lng) || (lat === 0 && lng === 0)) return;
             bounds.push([lat, lng]);
 
             const ls = c.live_status || { code: c.status || 'Open', label: c.status || 'Open', pin_color: '#16a34a' };
-            const pinIcon = L.divIcon({
-                className: '',
-                html: `<div class="mp-pin" style="background:${ls.pin_color || '#16a34a'}"></div>`,
-                iconSize: [30, 30],
-                iconAnchor: [15, 30],
-                popupAnchor: [0, -30]
-            });
+            const pinColor = ls.pin_color || '#16a34a';
+            const pinIcon = createPaddlePinIcon(pinColor);
 
             const photos = c.photos || [];
             const photoHtml = photos.length >= 2
@@ -262,7 +286,6 @@ class MatiLiveMap {
                     <button class="btn btn-sm btn-navy flex-fill btn-draw-route" data-lat="${lat}" data-lng="${lng}" data-name="${MP.esc(c.court_name)}"><i class="bi bi-sign-turn-right-fill me-1"></i>Navigate</button>
                 </div>`;
             } else {
-                // Admin and Court Owner see read-only monitoring & directions only — NEVER a Book button!
                 actionBtns = `<div class="d-flex gap-1 mt-2">
                     <button class="btn btn-sm btn-navy flex-fill btn-draw-route" data-lat="${lat}" data-lng="${lng}" data-name="${MP.esc(c.court_name)}"><i class="bi bi-sign-turn-right-fill me-1"></i>Route</button>
                     <a class="btn btn-sm btn-outline-dark" target="_blank" href="https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}"><i class="bi bi-map"></i></a>
@@ -271,12 +294,12 @@ class MatiLiveMap {
 
             const marker = L.marker([lat, lng], { icon: pinIcon }).addTo(this.map)
                 .bindTooltip(`${MP.esc(c.court_name)} • ${MP.esc(ls.short || ls.code)}`, {
-                    permanent: false, direction: 'top', offset: [0, -30], className: 'court-map-label'
+                    permanent: false, direction: 'top', offset: [0, -48], className: 'court-map-label'
                 })
                 .bindPopup(`<div style="min-width:250px">
                     ${photoHtml}
                     <h6 class="fw-bold mb-1">${MP.esc(c.court_name)}</h6>
-                    <div class="small fw-bold mb-1" style="color:${ls.pin_color}">${MP.esc(ls.label)}</div>
+                    <div class="small fw-bold mb-1" style="color:${pinColor}">${MP.esc(ls.label)}</div>
                     ${distHtml}
                     <div class="small text-muted mb-1"><i class="bi bi-geo-alt-fill text-danger me-1"></i>Brgy. ${MP.esc(c.barangay || '')} — ${MP.esc(c.barangay_address)}</div>
                     <div class="small text-muted mb-1"><i class="bi bi-person-badge me-1"></i>Owner: <strong>${MP.esc(c.owner_name || '')}</strong></div>
@@ -384,9 +407,6 @@ class MatiLiveMap {
     }
 }
 
-/**
- * Interactive Map Pinpoint Picker inside Court Registration / Edit Modals
- */
 class MatiPinpointPicker {
     constructor({ containerId, latInput, lngInput, coordsLabel, bounds, defaultCenter }) {
         this.containerId = containerId;
@@ -414,7 +434,10 @@ class MatiPinpointPicker {
             L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19 }).addTo(this.map);
             L.tileLayer('https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19 }).addTo(this.map);
 
-            this.marker = L.marker([initLat, initLng], { draggable: true }).addTo(this.map);
+            this.marker = L.marker([initLat, initLng], {
+                draggable: true,
+                icon: createPaddlePinIcon('#16a34a')
+            }).addTo(this.map);
             this.marker.on('dragend', () => {
                 const pos = this.marker.getLatLng();
                 this.setPoint(pos.lat, pos.lng, false);
@@ -461,5 +484,6 @@ class MatiPinpointPicker {
     }
 }
 
+window.createPaddlePinIcon = createPaddlePinIcon;
 window.MatiLiveMap = MatiLiveMap;
 window.MatiPinpointPicker = MatiPinpointPicker;
