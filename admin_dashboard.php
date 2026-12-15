@@ -26,7 +26,6 @@ $initial   = strtoupper(mb_substr($fullName, 0, 1));
 <!DOCTYPE html>
 <html lang="en">
 <head>
-
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>System Admin Console | MatiPickle</title>
@@ -59,16 +58,35 @@ $initial   = strtoupper(mb_substr($fullName, 0, 1));
         .open-in-maps-btn{background:rgba(11,27,63,.92);color:#fff;border:0;border-radius:99px;padding:7px 14px;font-size:.78rem;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:6px;box-shadow:0 6px 16px rgba(0,0,0,.35)}
         .popup-photos{display:flex;gap:4px;margin-bottom:8px;border-radius:10px;overflow:hidden}
         .popup-photos img{height:82px;object-fit:cover;flex:1;min-width:0}
+        .no-autofill[readonly]{background-color:#fff;cursor:text}
+        .brgy-suggest-wrap{position:relative}
+        .brgy-suggest-list{
+            display:none;
+            position:absolute;
+            top:100%;
+            left:0;
+            right:0;
+            z-index:1080;
+            background:#fff;
+            border:1px solid #cbd5e1;
+            border-radius:12px;
+            max-height:280px;
+            overflow-y:auto;
+            box-shadow:0 12px 28px rgba(15,23,42,.18);
+            margin-top:4px;
+        }
+        .brgy-suggest-item:hover{background:#ecfdf5}
     </style>
-    <link rel="icon" type="image/jpeg" href="assets/img/favicon.jpg?v=3">
+    <!-- UI upgrade layer: keep AFTER the inline <style> so it overrides it -->
+    <link href="assets/css/admin_upgrade.css?v=1" rel="stylesheet">
 </head>
 <body>
 
 <header class="mp-header admin-theme">
     <div class="mp-bar">
-        <a href="admin_dashboard.php" class="mp-brand"><img src="assets/img/logo.png" class="logo" alt="MatiPickle">MatiPickle</a>
+        <a href="admin_dashboard.php" class="mp-brand"><img src="assets/img/logo.png?v=5" class="logo" alt="MatiPickle" style="object-fit:contain;">MatiPickle</a>
         <span class="mp-divider"></span>
-        <img src="assets/img/seal.png" class="mp-seal" alt="City of Mati">
+        <img src="assets/img/seal.png?v=5" class="mp-seal" alt="City of Mati">
         <nav class="mp-nav">
             <span class="mp-link active"><i class="bi bi-shield-lock-fill"></i>System Admin Console</span>
         </nav>
@@ -141,7 +159,6 @@ $initial   = strtoupper(mb_substr($fullName, 0, 1));
     </div>
 
     <div class="tab-content">
-        <!-- TAB 1: COURT APPROVALS -->
         <div class="tab-pane fade show active" id="tabCourts">
             <div class="panel">
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
@@ -151,10 +168,13 @@ $initial   = strtoupper(mb_substr($fullName, 0, 1));
                     </div>
                 </div>
                 <div class="row g-2 mb-3">
-                    <div class="col-md-4"><input type="text" id="admCourtSearch" class="form-control form-control-sm" placeholder="Instant search court, barangay, owner..."></div>
-                    <div class="col-6 col-md-3"><select id="admFilterApproval" class="form-select form-select-sm"><option value="">All Approval Status</option><option value="pending">Pending Approval</option><option value="approved">Approved &amp; Live</option><option value="declined">Declined</option></select></div>
+                    <div class="col-md-4">
+                        <input type="search" id="admCourtSearch" name="mp_court_search_filter" class="form-control form-control-sm no-autofill" placeholder="Instant search court, barangay, owner..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" readonly>
+                    </div>
+                    <div class="col-6 col-md-2"><select id="admFilterApproval" class="form-select form-select-sm"><option value="">All Approval Status</option><option value="pending">Pending Approval</option><option value="approved">Approved &amp; Live</option><option value="declined">Declined</option></select></div>
                     <div class="col-6 col-md-2"><select id="admFilterBrgy" class="form-select form-select-sm"></select></div>
-                    <div class="col-12 col-md-3"><select id="admFilterOwner" class="form-select form-select-sm"><option value="">All Court Owners</option></select></div>
+                    <div class="col-8 col-md-3"><select id="admFilterOwner" class="form-select form-select-sm"><option value="">All Court Owners</option></select></div>
+                    <div class="col-4 col-md-1"><button type="button" id="btnResetCourtFilters" class="btn btn-sm btn-outline-secondary w-100" title="Clear Filters">Reset</button></div>
                 </div>
                 <div class="table-responsive">
                     <table class="table tbl align-middle small" id="tblAdminCourts">
@@ -167,7 +187,6 @@ $initial   = strtoupper(mb_substr($fullName, 0, 1));
             </div>
         </div>
 
-        <!-- TAB 2: COURT OWNERS DIRECTORY -->
         <div class="tab-pane fade" id="tabOwners">
             <div class="panel">
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
@@ -186,7 +205,6 @@ $initial   = strtoupper(mb_substr($fullName, 0, 1));
             </div>
         </div>
 
-        <!-- TAB 3: READ-ONLY OVERSIGHT MAP -->
         <div class="tab-pane fade" id="tabMap">
             <div class="panel">
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
@@ -200,7 +218,9 @@ $initial   = strtoupper(mb_substr($fullName, 0, 1));
                     </div>
                 </div>
                 <div class="row g-2 mb-3">
-                    <div class="col-md-4"><input type="text" id="admMapSearch" class="form-control form-control-sm" placeholder="Search court on map..."></div>
+                    <div class="col-md-4">
+                        <input type="search" id="admMapSearch" name="mp_map_search_filter" class="form-control form-control-sm no-autofill" placeholder="Search court on map..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" readonly>
+                    </div>
                     <div class="col-6 col-md-3"><select id="admMapBrgy" class="form-select form-select-sm"></select></div>
                     <div class="col-6 col-md-3"><select id="admMapOwner" class="form-select form-select-sm"><option value="">All Court Owners</option></select></div>
                     <div class="col-12 col-md-2"><select id="admMapStatus" class="form-select form-select-sm"><option value="">All Status</option><option value="Open">Open</option><option value="Busy">Busy</option><option value="Full">Full</option><option value="Closed">Closed</option><option value="Pending">Pending</option></select></div>
@@ -208,8 +228,8 @@ $initial   = strtoupper(mb_substr($fullName, 0, 1));
                 <div class="admin-map-card" id="adminMapCard">
                     <div id="adminMatiMap"></div>
                     <div class="map-tools">
-                        <button type="button" class="btn btn-dark admin-layer-btn" data-layer="satellite">Satellite</button>
-                        <button type="button" class="btn btn-light admin-layer-btn" data-layer="street">Street</button>
+                        <button type="button" class="btn btn-light admin-layer-btn map-layer-btn" data-layer="satellite">Satellite</button>
+                        <button type="button" class="btn btn-dark admin-layer-btn map-layer-btn" data-layer="street">Street</button>
                     </div>
                     <div class="nav-drawer">
                         <div class="nav-drawer-head">
@@ -234,7 +254,6 @@ $initial   = strtoupper(mb_substr($fullName, 0, 1));
             </div>
         </div>
 
-        <!-- TAB 4: USERS & ANALYTICS -->
         <div class="tab-pane fade" id="tabUsers">
             <div class="row g-3 mb-4">
                 <div class="col-lg-5">
@@ -279,7 +298,6 @@ $initial   = strtoupper(mb_substr($fullName, 0, 1));
             </div>
         </div>
 
-        <!-- TAB 5: AUDIT LOGS -->
         <div class="tab-pane fade" id="tabLogs">
             <div class="panel">
                 <h5 class="panel-title">System Audit Logs</h5>
@@ -295,7 +313,6 @@ $initial   = strtoupper(mb_substr($fullName, 0, 1));
     </div>
 </div>
 
-<!-- MODAL: ADMIN CREATES COURT OWNER ACCOUNT + INITIAL COURT WITH MAP PINPOINT -->
 <div class="modal fade" id="modalCreateOwner" tabindex="-1">
     <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content shadow">
@@ -312,19 +329,19 @@ $initial   = strtoupper(mb_substr($fullName, 0, 1));
                     <div class="row g-2">
                         <div class="col-md-6">
                             <label class="form-label small fw-bold">Unique Court Owner Name *</label>
-                            <input type="text" id="coOwnerName" class="form-control form-control-sm" placeholder="e.g., Mati Smash Management">
+                            <input type="text" id="coOwnerName" name="mp_new_owner_name" class="form-control form-control-sm" placeholder="e.g., Mati Smash Management" autocomplete="off">
                         </div>
                         <div class="col-md-6">
                             <label class="form-label small fw-bold">Contact Number (11 digits, 09...) *</label>
-                            <input type="text" id="coPhone" class="form-control form-control-sm phone-ph" maxlength="11" inputmode="numeric" placeholder="09XXXXXXXXX">
+                            <input type="text" id="coPhone" name="mp_new_owner_phone" class="form-control form-control-sm phone-ph" maxlength="11" inputmode="numeric" placeholder="09XXXXXXXXX" autocomplete="off">
                         </div>
                         <div class="col-md-6">
                             <label class="form-label small fw-bold">Login Email Address *</label>
-                            <input type="email" id="coEmail" class="form-control form-control-sm" placeholder="owner_venue@matipickle.local">
+                            <input type="email" id="coEmail" name="mp_new_owner_email" class="form-control form-control-sm no-autofill" placeholder="owner_venue@matipickle.local" autocomplete="off" readonly>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label small fw-bold">Temporary Password (min 6 chars) *</label>
-                            <input type="password" id="coPassword" class="form-control form-control-sm" placeholder="Create password">
+                            <input type="password" id="coPassword" name="mp_new_owner_pass" class="form-control form-control-sm no-autofill" placeholder="Create password" autocomplete="new-password" readonly>
                         </div>
                     </div>
                 </div>
@@ -338,7 +355,7 @@ $initial   = strtoupper(mb_substr($fullName, 0, 1));
                         </div>
                         <div class="col-md-6 brgy-suggest-wrap">
                             <label class="form-label small fw-bold">Barangay / Full Address (Type to Auto-Suggest) *</label>
-                            <input type="text" id="coAddress" class="form-control form-control-sm" autocomplete="off" placeholder="Type e.g., Dahican, Matiao, Sainz...">
+                            <input type="text" id="coAddress" class="form-control form-control-sm" autocomplete="off" placeholder="Click or type any of the 26 Mati barangays...">
                             <input type="hidden" id="coBarangay" value="Central">
                             <div id="coBrgySuggest" class="brgy-suggest-list"></div>
                         </div>
@@ -364,7 +381,7 @@ $initial   = strtoupper(mb_substr($fullName, 0, 1));
                     </div>
                     <div id="coPinMap" class="pinpoint-map-box mb-1"></div>
                     <div class="d-flex justify-content-between align-items-center small text-muted">
-                        <span id="coPinLabel">Click or drag the blue pin inside City of Mati.</span>
+                        <span id="coPinLabel">Click or drag the paddle pin inside City of Mati.</span>
                         <span>Click map to adjust exact entrance pin</span>
                     </div>
                     <input type="hidden" id="coLat" value="<?= MATI_DEFAULT_LAT ?>">
@@ -379,7 +396,6 @@ $initial   = strtoupper(mb_substr($fullName, 0, 1));
     </div>
 </div>
 
-<!-- LOCATION PERMISSION GUIDANCE MODAL -->
 <div class="modal fade" id="modalLocHelp" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content shadow">
@@ -408,10 +424,10 @@ $initial   = strtoupper(mb_substr($fullName, 0, 1));
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="assets/js/mati_barangays.js"></script>
-<script src="assets/js/common.js"></script>
+<script src="assets/js/mati_barangays.js?v=3"></script>
+<script src="assets/js/common.js?v=5"></script>
 <script src="assets/js/realtime.js"></script>
-<script src="assets/js/mati_map.js"></script>
+<script src="assets/js/mati_map.js?v=3"></script>
 <script>
 const API_KEY = <?= json_encode(PICKLE_API_KEY, $jsonFlags) ?>;
 const MATI_CENTER = [<?= (float)MATI_DEFAULT_LAT ?>, <?= (float)MATI_DEFAULT_LNG ?>];
@@ -430,6 +446,39 @@ $(function () {
 
     let allCourts = [];
     let allBookings = [];
+    let courtSearchTouched = false;
+    let mapSearchTouched = false;
+
+    $('.no-autofill').on('focus mousedown touchstart', function () {
+        if (this.hasAttribute('readonly')) {
+            this.removeAttribute('readonly');
+        }
+    });
+
+    $('#admCourtSearch').val('');
+    $('#admMapSearch').val('');
+    setTimeout(() => {
+        if (!courtSearchTouched && $('#admCourtSearch').val()) {
+            $('#admCourtSearch').val('');
+            renderCourtsTable();
+        }
+        if (!mapSearchTouched && $('#admMapSearch').val()) {
+            $('#admMapSearch').val('');
+            renderAdminMap();
+        }
+    }, 400);
+
+    $('#admCourtSearch').on('keydown paste', () => { courtSearchTouched = true; });
+    $('#admMapSearch').on('keydown paste', () => { mapSearchTouched = true; });
+
+    $('#btnResetCourtFilters').click(function () {
+        courtSearchTouched = false;
+        $('#admCourtSearch').val('');
+        $('#admFilterApproval').val('');
+        $('#admFilterBrgy').val('');
+        $('#admFilterOwner').val('');
+        renderCourtsTable();
+    });
 
     const notifBell = new NotificationBell({
         badgeSel: '#adminNotifBadge',
@@ -447,19 +496,25 @@ $(function () {
     });
 
     attachBarangayAutosuggest('#coAddress', '#coBrgySuggest', '#coBarangay', (item) => {
-        coPinPicker.setPoint(item.lat, item.lng, true);
+    $('#coAddress').val(item.full);
+    $('#coBarangay').val(item.name);
+    coPinPicker.setPoint(item.lat, item.lng, true);
     });
 
-    $('#modalCreateOwner').on('shown.bs.modal', () => coPinPicker.ensureInit());
+    $('#modalCreateOwner').on('shown.bs.modal', () => {
+        $('#coEmail, #coPassword').val('');
+        coPinPicker.ensureInit();
+    });
     $('#btnCoUseGps').click(() => coPinPicker.useMyGps());
 
-    // Admin Oversight Map
+    // builtinControls:false -> this page already has its own layer / overview buttons and status legend
     const adminMap = new MatiLiveMap({
         containerId: 'adminMatiMap',
         cardId: 'adminMapCard',
         role: 'admin',
         bounds: MATI_BOUNDS,
         center: MATI_CENTER,
+        builtinControls: false,
         onLocationError: () => bootstrap.Modal.getOrCreateInstance(document.getElementById('modalLocHelp')).show()
     });
 
@@ -501,7 +556,7 @@ $(function () {
         const build = ($sel) => {
             const prev = $sel.val();
             $sel.html('<option value="">All Court Owners</option>' + owners.map(o => `<option value="${MP.esc(o)}">${MP.esc(o)}</option>`).join(''));
-            if (prev) $sel.val(prev);
+            if (prev && owners.includes(prev)) $sel.val(prev);
         };
         build($('#admFilterOwner'));
         build($('#admMapOwner'));
@@ -509,12 +564,13 @@ $(function () {
 
     function renderAdminMap() {
         if (!adminMap.map) return;
-        const q = ($('#admMapSearch').val() || '').toLowerCase().trim();
+        const q = mapSearchTouched ? ($('#admMapSearch').val() || '').toLowerCase().trim() : '';
         const brgy = $('#admMapBrgy').val();
         const owner = $('#admMapOwner').val();
         const st = $('#admMapStatus').val();
         const filtered = allCourts.filter(c => {
-            if (q && !(c.court_name + ' ' + c.barangay + ' ' + c.barangay_address + ' ' + c.owner_name).toLowerCase().includes(q)) return false;
+            const hay = `${c.court_name || ''} ${c.barangay || ''} ${c.barangay_address || ''} ${c.owner_name || ''}`.toLowerCase();
+            if (q && !hay.includes(q)) return false;
             if (brgy && (c.barangay || '') !== brgy) return false;
             if (owner && (c.owner_name || '') !== owner) return false;
             if (st && (c.live_status?.code || c.status) !== st) return false;
@@ -522,7 +578,15 @@ $(function () {
         });
         adminMap.plotCourts(filtered, false);
     }
-    $('#admMapSearch, #admMapBrgy, #admMapOwner, #admMapStatus').on('input change', renderAdminMap);
+
+    $('#admMapSearch').on('input search', function () {
+        if (!mapSearchTouched) {
+            $(this).val('');
+            return;
+        }
+        renderAdminMap();
+    });
+    $('#admMapBrgy, #admMapOwner, #admMapStatus').on('change', renderAdminMap);
 
     function loadStats() {
         $.getJSON('api/admin_overview.php', { type: 'stats' }, function (res) {
@@ -545,13 +609,14 @@ $(function () {
     }
 
     function renderCourtsTable() {
-        const q = ($('#admCourtSearch').val() || '').toLowerCase().trim();
+        const q = courtSearchTouched ? ($('#admCourtSearch').val() || '').toLowerCase().trim() : '';
         const apF = $('#admFilterApproval').val();
         const brgy = $('#admFilterBrgy').val();
         const owner = $('#admFilterOwner').val();
 
         const list = allCourts.filter(c => {
-            if (q && !(c.court_name + ' ' + c.barangay + ' ' + c.barangay_address + ' ' + c.owner_name + ' ' + c.court_code).toLowerCase().includes(q)) return false;
+            const hay = `${c.court_name || ''} ${c.barangay || ''} ${c.barangay_address || ''} ${c.owner_name || ''} ${c.court_code || ''}`.toLowerCase();
+            if (q && !hay.includes(q)) return false;
             if (apF && c.approval_status !== apF) return false;
             if (brgy && (c.barangay || '') !== brgy) return false;
             if (owner && (c.owner_name || '') !== owner) return false;
@@ -590,11 +655,19 @@ $(function () {
         $('#tblAdminCourts tbody').html(rows || MP.emptyRow(7, 'bi-building', 'No court listings match your filters.'));
     }
 
-    $('#admCourtSearch, #admFilterApproval, #admFilterBrgy, #admFilterOwner').on('input change', renderCourtsTable);
+    $('#admCourtSearch').on('input search', function () {
+        if (!courtSearchTouched) {
+            $(this).val('');
+            return;
+        }
+        renderCourtsTable();
+    });
+    $('#admFilterApproval, #admFilterBrgy, #admFilterOwner').on('change', renderCourtsTable);
 
     function loadCourts() {
         $.getJSON('api/courts.php', { scope: 'manage' }, function (res) {
-            allCourts = res.data || [];
+            if (!res || !Array.isArray(res.data)) return;
+            allCourts = res.data;
             populateOwnerDropdowns();
             renderCourtsTable();
             renderAdminMap();
@@ -667,7 +740,6 @@ $(function () {
         });
     }
 
-    // Create Court Owner + Initial Court
     $('#btnSubmitCreateOwner').click(function () {
         const phone = $('#coPhone').val().trim();
         if (!MP.isValidPhPhone(phone)) {
@@ -749,7 +821,6 @@ $(function () {
         a.click();
     });
 
-    // Initial Loads + Real-Time Live Sync (Zero-Refresh)
     loadStats();
     loadCourts();
     loadOwners();
