@@ -106,12 +106,48 @@ $jsonFlags  = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
         .open-in-maps-btn:hover{background:var(--navy);color:#fff}
         .popup-photos{display:flex;gap:4px;margin-bottom:8px;border-radius:10px;overflow:hidden;cursor:pointer}
         .popup-photos img{height:84px;object-fit:cover;flex:1;min-width:0}
-        .gallery-thumb{height:185px;width:100%;object-fit:cover;border-radius:14px;border:1px solid var(--line)}
+
+        /* Large Full-View Gallery & Fullscreen Lightbox */
+        .gallery-stage{position:relative;background:#0b132b;border-radius:16px;overflow:hidden;display:flex;align-items:center;justify-content:center;min-height:340px;max-height:500px;cursor:zoom-in;border:1px solid #1e293b}
+        .gallery-stage img{width:100%;max-height:500px;object-fit:contain;display:block;transition:transform .2s ease}
+        .gallery-nav-btn{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(11,27,63,.82);color:#fff;display:grid;place-items:center;font-size:1.2rem;z-index:5;transition:background .15s}
+        .gallery-nav-btn:hover{background:var(--lime);color:#0b1b3f;border-color:var(--lime)}
+        .gallery-nav-btn.prev{left:12px}
+        .gallery-nav-btn.next{right:12px}
+        .gallery-stage-top{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;pointer-events:none;z-index:4}
+        .gallery-pill{background:rgba(11,27,63,.82);color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:99px;padding:4px 12px;font-size:.76rem;font-weight:700;pointer-events:auto}
+        .gallery-thumb-card{cursor:pointer;border-radius:12px;padding:3px;border:2.5px solid transparent;transition:all .15s;background:#f8fafc}
+        .gallery-thumb-card.active{border-color:var(--lime);background:#f1f9e2;box-shadow:0 4px 12px rgba(136,212,18,.28)}
+        .gallery-thumb{height:105px;width:100%;object-fit:cover;border-radius:9px;display:block}
+        @media(max-width:640px){.gallery-stage{min-height:240px;max-height:360px}.gallery-stage img{max-height:360px}.gallery-thumb{height:82px}}
+
+        .photo-lightbox{position:fixed;inset:0;z-index:4000;background:rgba(5,10,24,.96);display:none;flex-direction:column;justify-content:space-between;padding:16px 20px}
+        .photo-lightbox.open{display:flex}
+        .lb-topbar{display:flex;justify-content:space-between;align-items:center;color:#fff;gap:12px}
+        .lb-img-wrap{position:relative;flex:1;display:flex;align-items:center;justify-content:center;min-height:0;padding:10px 48px}
+        .lb-img-wrap img{max-width:94vw;max-height:80vh;object-fit:contain;border-radius:12px;box-shadow:0 18px 50px rgba(0,0,0,.65)}
+        .lb-close-btn{border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.12);color:#fff;border-radius:99px;padding:6px 16px;font-weight:700;font-size:.85rem}
+        .lb-close-btn:hover{background:#ef4444;border-color:#ef4444;color:#fff}
+
+        /* Official Receipt Preview Modal */
+        .rcpt-card{background:#fff;border:2px solid #102655;border-radius:14px;padding:22px}
+        .rcpt-head{text-align:center;border-bottom:2px dashed #cbd5e1;padding-bottom:14px;margin-bottom:14px}
+        .rcpt-head h5{margin:0;color:#102655;font-weight:800}
+        .rcpt-head p{margin:4px 0 0;font-size:.76rem;color:#64748b}
+        .rcpt-badge{display:inline-block;background:#dcfce7;color:#15803d;padding:4px 13px;border-radius:99px;font-weight:700;font-size:.76rem;margin-top:8px}
+        .rcpt-table{width:100%;border-collapse:collapse;font-size:.84rem}
+        .rcpt-table td{padding:6px 0;border-bottom:1px solid #f1f5f9;color:#0f172a}
+        .rcpt-table td.r{text-align:right;font-weight:700}
+        .rcpt-total{font-size:1.15rem;font-weight:800;color:#102655;border-top:2px solid #102655;padding-top:10px;margin-top:10px;display:flex;justify-content:space-between}
+        .rcpt-foot{text-align:center;font-size:.73rem;color:#64748b;margin-top:14px;line-height:1.45}
+
         .map-list-item{border:1px solid var(--line);border-radius:15px;padding:12px;background:#fff}
         .op-head{background:linear-gradient(135deg,#102655,#1f4a8f);color:#fff;border-radius:16px;padding:15px 17px}
         .live-clock-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:99px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);color:#fff;font-size:.82rem;font-weight:700;white-space:nowrap}
         .live-clock-pill i{color:var(--lime)}
     </style>
+    <!-- UI upgrade layer: keep AFTER the inline <style> so it overrides it -->
+    <link href="assets/css/portal_upgrade.css?v=1" rel="stylesheet">
 </head>
 <body>
 
@@ -179,7 +215,10 @@ $jsonFlags  = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
                 </div>
             </div>
         <?php else: ?>
-            <a href="login.php" class="btn btn-lime px-4 py-2">Sign In / Register</a>
+            <div class="d-flex align-items-center gap-2">
+                <a href="login.php" class="btn btn-lime rounded-pill px-3 py-2 fw-bold">Log In</a>
+                <a href="login.php?mode=register" class="btn btn-lime rounded-pill px-3 py-2 fw-bold">Register</a>
+            </div>
             <select id="cookieSkillFilter" class="d-none"><option>All Levels</option></select>
         <?php endif; ?>
         </div>
@@ -245,7 +284,11 @@ $jsonFlags  = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
                     </small>
                 </div>
 
-                <div class="d-flex flex-column gap-3" id="courtsGrid"></div>
+                <!-- Skeleton placeholders: replaced automatically by renderCourtsGrid() -->
+                <div class="d-flex flex-column gap-3" id="courtsGrid">
+                    <div class="sk-card"><div class="sk-photo"></div><div class="sk-lines"><div class="sk-line" style="width:60%"></div><div class="sk-line" style="width:35%"></div><div class="sk-line" style="width:80%"></div><div class="sk-line" style="width:70%"></div></div></div>
+                    <div class="sk-card"><div class="sk-photo"></div><div class="sk-lines"><div class="sk-line" style="width:55%"></div><div class="sk-line" style="width:40%"></div><div class="sk-line" style="width:75%"></div><div class="sk-line" style="width:65%"></div></div></div>
+                </div>
             </div>
 
             <div class="col-xl-6">
@@ -254,8 +297,8 @@ $jsonFlags  = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
                         <div class="map-card" id="mapCard">
                             <div id="matiCourtMap"></div>
                             <div class="map-tools">
-                                <button type="button" class="btn btn-dark map-layer-btn" data-layer="satellite">Satellite</button>
-                                <button type="button" class="btn btn-light map-layer-btn" data-layer="street">Street</button>
+                                <button type="button" class="btn btn-light map-layer-btn" data-layer="satellite">Satellite</button>
+                                <button type="button" class="btn btn-dark map-layer-btn" data-layer="street">Street</button>
                                 <button type="button" class="btn btn-light" id="btnToggleFollowMe"><i class="bi bi-broadcast me-1"></i>Follow Me: OFF</button>
                             </div>
                             <div class="nav-drawer">
@@ -321,13 +364,13 @@ $jsonFlags  = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
         <div class="row g-4" id="openPlaysGrid"></div>
     </div>
 
-    <!-- SECTION 4: MY BOOKINGS, RECEIPTS, CANCEL & REVIEWS -->
+    <!-- SECTION 4: MY BOOKINGS, RECEIPTS (PNG), CANCEL & REVIEWS -->
     <div id="secBookings" class="portal-sec d-none">
         <div class="mp-card p-4">
             <h5 class="fw-bold mb-0">My Reservations, Official Receipts &amp; Cancellations</h5>
-            <small class="text-muted d-block mb-3">Track Court Owner approvals in real time, print Official Receipts, cancel reservations if plans change, or rate courts you played at.</small>
+            <small class="text-muted d-block mb-3">Track Court Owner approvals in real time, download Official Receipts as a picture (PNG), cancel reservations if plans change, or rate courts you played at.</small>
             <?php if (!$isLoggedIn): ?>
-                <div class="alert alert-info small mb-0">Please <a href="login.php" class="fw-bold">sign in as a Player</a> to view, cancel, or print receipts for your reservations.</div>
+                <div class="alert alert-info small mb-0">Please <a href="login.php" class="fw-bold">sign in as a Player</a> to view, cancel, or download receipts for your reservations.</div>
             <?php else: ?>
                 <div class="table-responsive">
                     <table class="table tbl align-middle small" id="tblMyBookings">
@@ -340,16 +383,62 @@ $jsonFlags  = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
     </div>
 </div>
 
-<!-- MODAL: PHOTO GALLERY & REVIEWS -->
+<!-- MODAL: OFFICIAL RECEIPT PREVIEW & DOWNLOAD AS PICTURE (PNG) -->
+<div class="modal fade" id="modalReceipt" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content shadow border-0">
+            <div class="modal-header border-0 pb-0">
+                <h6 class="modal-title fw-bold text-muted"><i class="bi bi-receipt-cutoff me-1"></i>Official Digital Receipt</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body pt-2">
+                <div class="rcpt-card">
+                    <div class="rcpt-head">
+                        <h5>MatiPickle Official Receipt</h5>
+                        <p>City of Mati, Davao Oriental Pickleball Booking Platform</p>
+                        <div class="rcpt-badge" id="rcptBadge">Paid • Approved</div>
+                    </div>
+                    <table class="rcpt-table" id="rcptRowsTable"></table>
+                    <div class="rcpt-total"><span>TOTAL PAID</span><span id="rcptTotalAmt">₱0.00</span></div>
+                    <div class="rcpt-foot" id="rcptFootNote">Present this receipt slip at the pickleball court reception desk.</div>
+                </div>
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-light btn-pill px-3" data-bs-dismiss="modal">Close</button>
+                <button type="button" id="btnDownloadReceiptPng" class="btn btn-navy btn-pill flex-fill py-2 fw-bold">
+                    <i class="bi bi-download me-2"></i>Download as Picture (PNG)
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: PHOTO GALLERY & REVIEWS (LARGE FULL-VIEW + THUMBNAILS) -->
 <div class="modal fade" id="modalGallery" tabindex="-1">
-    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content shadow">
             <div class="modal-header">
                 <div><h5 class="modal-title fw-bold mb-0" id="galCourtName">Court Photos &amp; Reviews</h5><small class="text-muted" id="galCourtMeta"></small></div>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
-                <div class="row g-3 mb-3" id="galPhotosGrid"></div>
+                <!-- Large Full-Picture Viewer (No Cropping) -->
+                <div class="gallery-stage mb-2" id="galMainStage" title="Click to view full screen">
+                    <div class="gallery-stage-top">
+                        <span class="gallery-pill" id="galCounter">1 / 1</span>
+                        <button type="button" class="gallery-pill" id="btnOpenLightbox"><i class="bi bi-arrows-fullscreen me-1"></i>View Fullscreen</button>
+                    </div>
+                    <button type="button" class="gallery-nav-btn prev" id="galPrevBtn" aria-label="Previous photo"><i class="bi bi-chevron-left"></i></button>
+                    <img id="galMainImg" src="" alt="Court Photo">
+                    <button type="button" class="gallery-nav-btn next" id="galNextBtn" aria-label="Next photo"><i class="bi bi-chevron-right"></i></button>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-3 px-1">
+                    <span class="small fw-bold text-dark" id="galMainCaption"></span>
+                    <span class="small text-muted">Click any photo below to preview or click image for full screen</span>
+                </div>
+
+                <!-- All Court Photos Thumbnails -->
+                <div class="row g-2 mb-3" id="galPhotosGrid"></div>
                 <hr>
                 <h6 class="fw-bold mb-2"><i class="bi bi-star-fill text-warning me-1"></i>Verified Player Reviews</h6>
                 <div id="galReviewsList" class="small"></div>
@@ -362,7 +451,24 @@ $jsonFlags  = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
     </div>
 </div>
 
-<!-- MODAL: BOOK COURT (PAY AT VENUE OR ONLINE GCASH / MAYA / BANK) -->
+<!-- FULL-SCREEN PHOTO LIGHTBOX -->
+<div class="photo-lightbox" id="photoLightbox" role="dialog" aria-modal="true">
+    <div class="lb-topbar">
+        <div>
+            <div class="fw-bold" id="lbTitle">Court Photo</div>
+            <div class="small text-white-50" id="lbCounter">1 of 1</div>
+        </div>
+        <button type="button" class="lb-close-btn" id="btnCloseLightbox"><i class="bi bi-x-lg me-1"></i>Close (Esc)</button>
+    </div>
+    <div class="lb-img-wrap" id="lbBackdrop">
+        <button type="button" class="gallery-nav-btn prev" id="lbPrevBtn" aria-label="Previous photo"><i class="bi bi-chevron-left"></i></button>
+        <img id="lbImg" src="" alt="Full Size Court Photo">
+        <button type="button" class="gallery-nav-btn next" id="lbNextBtn" aria-label="Next photo"><i class="bi bi-chevron-right"></i></button>
+    </div>
+    <div class="text-center text-white small fw-semibold pb-1" id="lbCaption"></div>
+</div>
+
+<!-- MODAL: BOOK COURT (PAY AT VENUE) -->
 <div class="modal fade" id="modalBook" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content shadow">
@@ -389,16 +495,8 @@ $jsonFlags  = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
                     <div class="col-12">
                         <label class="form-label small fw-bold">Payment Option</label>
                         <select id="bkPayMethod" class="form-select form-select-sm">
-                            <option value="Pay at Venue">Pay at Venue (Cash — Court Owner issues receipt personally)</option>
-                            <option value="GCash">GCash Online Payment</option>
-                            <option value="Maya">Maya Online Payment</option>
-                            <option value="Bank Transfer">Online Bank Transfer</option>
+                            <option value="Pay at Venue" selected>Pay at Venue (Cash — Court Owner issues receipt personally)</option>
                         </select>
-                    </div>
-                    <div class="col-12 d-none" id="bkPayRefWrap">
-                        <label class="form-label small fw-bold">Online Payment Reference Number *</label>
-                        <input type="text" id="bkPayRef" class="form-control form-control-sm" placeholder="Enter GCash / Maya / Bank Ref #">
-                        <div class="form-text" style="font-size:.72rem">The Court Owner will verify this reference number and issue your Official Receipt.</div>
                     </div>
                 </div>
                 <div id="bkConflict" class="alert alert-danger small py-2 d-none"></div>
@@ -478,15 +576,16 @@ $jsonFlags  = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="assets/js/mati_barangays.js"></script>
-<script src="assets/js/common.js"></script>
+<script src="assets/js/mati_barangays.js?v=6"></script>
+<script src="assets/js/common.js?v=7"></script>
 <script src="assets/js/realtime.js"></script>
-<script src="assets/js/mati_map.js"></script>
+<script src="assets/js/mati_map.js?v=6"></script>
 <script>
-const API_KEY      = <?= json_encode(PICKLE_API_KEY, $jsonFlags) ?>;
-const IS_LOGGED_IN = <?= $isLoggedIn ? 'true' : 'false' ?>;
-const MATI_CENTER  = [<?= (float)MATI_DEFAULT_LAT ?>, <?= (float)MATI_DEFAULT_LNG ?>];
-const MATI_BOUNDS  = [[<?= (float)MATI_MIN_LAT ?>, <?= (float)MATI_MIN_LNG ?>], [<?= (float)MATI_MAX_LAT ?>, <?= (float)MATI_MAX_LNG ?>]];
+const API_KEY           = <?= json_encode(PICKLE_API_KEY, $jsonFlags) ?>;
+const IS_LOGGED_IN      = <?= $isLoggedIn ? 'true' : 'false' ?>;
+const CURRENT_USER_NAME = <?= json_encode($fullName, $jsonFlags) ?>;
+const MATI_CENTER       = [<?= (float)MATI_DEFAULT_LAT ?>, <?= (float)MATI_DEFAULT_LNG ?>];
+const MATI_BOUNDS       = [[<?= (float)MATI_MIN_LAT ?>, <?= (float)MATI_MIN_LNG ?>], [<?= (float)MATI_MAX_LAT ?>, <?= (float)MATI_MAX_LNG ?>]];
 
 $.ajaxSetup({
     beforeSend: function (xhr, s) {
@@ -519,7 +618,11 @@ $(function () {
     let userLat = null, userLng = null;
     let sortByNearest = false;
     let activeModalCourt = null;
+    let activeReceiptBooking = null;
     let galleryCourtId = null;
+    let galleryPhotos = [];
+    let galleryIndex = 0;
+    let galleryCourtTitle = '';
 
     const notifBell = IS_LOGGED_IN ? new NotificationBell({
         badgeSel: '#playerNotifBadge',
@@ -534,6 +637,7 @@ $(function () {
         role: 'player',
         bounds: MATI_BOUNDS,
         center: MATI_CENTER,
+        builtinControls: false,
         onPosition: (pos) => {
             userLat = pos.lat;
             userLng = pos.lng;
@@ -542,6 +646,228 @@ $(function () {
         onLocationError: () => {
             bootstrap.Modal.getOrCreateInstance(document.getElementById('modalLocationPrompt')).show();
         }
+    });
+
+    // =========================================================================
+    // OFFICIAL RECEIPT PREVIEW + CONVERT & DOWNLOAD DIRECTLY AS PICTURE (PNG)
+    // =========================================================================
+    function buildReceiptData(b) {
+        const playerName = (b.player_name && String(b.player_name).trim()) ? b.player_name : CURRENT_USER_NAME;
+        const receiptNo  = b.receipt_no || 'PENDING';
+        const fileCode   = String(b.receipt_no || b.booking_ref || 'receipt').replace(/[^A-Za-z0-9_-]/g, '');
+
+        const rows = [
+            ['Official Receipt #', receiptNo],
+            ['Booking Reference', b.booking_ref || ''],
+            ['Venue', b.court_name || ''],
+            ['Court Owner', b.owner_name || ''],
+            ['Barangay', b.barangay || ''],
+            ['Player / Customer', playerName],
+            ['Court & Type', `Court #${b.court_number || 1} (${b.booking_type || ''})`],
+            ['Schedule', `${b.booking_date || ''} | ${String(b.start_time || '').slice(0, 5)} - ${String(b.end_time || '').slice(0, 5)}`],
+            ['Payment Method', b.payment_method || 'Pay at Venue']
+        ];
+        if (b.payment_reference) rows.push(['Payment Ref #', b.payment_reference]);
+        rows.push(['Paid At', b.paid_at || new Date().toLocaleString()]);
+
+        return {
+            badge: `${b.payment_status || 'Paid'} • ${b.status || ''}`,
+            rows,
+            total: MP.peso2(b.total_amount),
+            remarks: b.owner_remarks || '',
+            filename: `MatiPickle-Receipt-${fileCode}.png`
+        };
+    }
+
+    function openReceiptModal(b) {
+        activeReceiptBooking = b;
+        const data = buildReceiptData(b);
+
+        $('#rcptBadge').text(data.badge);
+        $('#rcptRowsTable').html(data.rows.map(([k, v]) =>
+            `<tr><td>${MP.esc(k)}</td><td class="r">${MP.esc(v)}</td></tr>`
+        ).join(''));
+        $('#rcptTotalAmt').text(data.total);
+        $('#rcptFootNote').html(
+            'Present this receipt slip at the pickleball court reception desk.' +
+            (data.remarks ? '<br>' + MP.esc(data.remarks) : '')
+        );
+
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('modalReceipt')).show();
+    }
+
+    function downloadReceiptAsPng(b) {
+        const data = buildReceiptData(b);
+
+        function drawRoundRect(ctx, x, y, w, h, r) {
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.lineTo(x + w - r, y);
+            ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+            ctx.lineTo(x + w, y + h - r);
+            ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+            ctx.lineTo(x + r, y + h);
+            ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+            ctx.lineTo(x, y + r);
+            ctx.quadraticCurveTo(x, y, x + r, y);
+            ctx.closePath();
+        }
+
+        function wrapLines(ctx, text, maxW) {
+            if (!text) return [];
+            const words = String(text).split(/\s+/), lines = [];
+            let line = '';
+            for (const word of words) {
+                const test = line ? line + ' ' + word : word;
+                if (ctx.measureText(test).width > maxW && line) {
+                    lines.push(line);
+                    line = word;
+                } else {
+                    line = test;
+                }
+            }
+            if (line) lines.push(line);
+            return lines;
+        }
+
+        const scale = 2;
+        const width = 520;
+        const pad = 28;
+        const boxX = pad, boxY = pad, boxW = width - pad * 2;
+        const innerL = boxX + 24, innerR = boxX + boxW - 24;
+        const fontFamily = '"Plus Jakarta Sans", Arial, sans-serif';
+
+        const tmp = document.createElement('canvas').getContext('2d');
+        tmp.font = `12px ${fontFamily}`;
+        const remarkLines = wrapLines(tmp, data.remarks, boxW - 48);
+
+        const rowH = 31;
+        const boxH = 132 + (data.rows.length * rowH) + 64 + 34 + (remarkLines.length * 17) + 22;
+        const height = boxH + pad * 2;
+
+        const canvas = document.createElement('canvas');
+        canvas.width = width * scale;
+        canvas.height = height * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(scale, scale);
+
+        // Background
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(0, 0, width, height);
+
+        // Outer receipt card
+        drawRoundRect(ctx, boxX, boxY, boxW, boxH, 14);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#102655';
+        ctx.stroke();
+
+        // Header
+        const cx = width / 2;
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#102655';
+        ctx.font = `800 21px ${fontFamily}`;
+        ctx.fillText('MatiPickle Official Receipt', cx, boxY + 40);
+
+        ctx.fillStyle = '#64748b';
+        ctx.font = `12px ${fontFamily}`;
+        ctx.fillText('City of Mati, Davao Oriental Pickleball Booking Platform', cx, boxY + 60);
+
+        // Status badge
+        ctx.font = `700 12px ${fontFamily}`;
+        const badgeW = ctx.measureText(data.badge).width + 26;
+        drawRoundRect(ctx, cx - badgeW / 2, boxY + 72, badgeW, 24, 12);
+        ctx.fillStyle = '#dcfce7';
+        ctx.fill();
+        ctx.fillStyle = '#15803d';
+        ctx.fillText(data.badge, cx, boxY + 88);
+
+        // Dashed divider
+        ctx.save();
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.moveTo(innerL, boxY + 114);
+        ctx.lineTo(innerR, boxY + 114);
+        ctx.lineWidth = 1.8;
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.stroke();
+        ctx.restore();
+
+        // Rows
+        let y = boxY + 140;
+        data.rows.forEach(([label, val]) => {
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#0f172a';
+            ctx.font = `13px ${fontFamily}`;
+            ctx.fillText(label, innerL, y);
+
+            ctx.textAlign = 'right';
+            ctx.font = `700 13px ${fontFamily}`;
+            ctx.fillText(String(val), innerR, y);
+
+            ctx.beginPath();
+            ctx.moveTo(innerL, y + 10);
+            ctx.lineTo(innerR, y + 10);
+            ctx.lineWidth = 1;
+            ctx.strokeStyle = '#f1f5f9';
+            ctx.stroke();
+
+            y += rowH;
+        });
+
+        // Total Paid divider + text
+        const totLineY = y + 6;
+        ctx.beginPath();
+        ctx.moveTo(innerL, totLineY);
+        ctx.lineTo(innerR, totLineY);
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#102655';
+        ctx.stroke();
+
+        const totTextY = totLineY + 28;
+        ctx.fillStyle = '#102655';
+        ctx.font = `800 18px ${fontFamily}`;
+        ctx.textAlign = 'left';
+        ctx.fillText('TOTAL PAID', innerL, totTextY);
+        ctx.textAlign = 'right';
+        ctx.fillText(data.total, innerR, totTextY);
+
+        // Footer & Remarks
+        let fy = totTextY + 32;
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#64748b';
+        ctx.font = `11.5px ${fontFamily}`;
+        ctx.fillText('Present this receipt slip at the pickleball court reception desk.', cx, fy);
+        remarkLines.forEach(line => {
+            fy += 17;
+            ctx.fillText(line, cx, fy);
+        });
+
+        // Convert canvas to PNG picture and download immediately
+        const triggerDownload = (url, revoke = false) => {
+            const a = document.createElement('a');
+            a.download = data.filename;
+            a.href = url;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            if (revoke) setTimeout(() => URL.revokeObjectURL(url), 1500);
+            MP.toast('Receipt downloaded as picture (PNG)!');
+        };
+
+        if (canvas.toBlob) {
+            canvas.toBlob(blob => {
+                if (blob) triggerDownload(URL.createObjectURL(blob), true);
+                else triggerDownload(canvas.toDataURL('image/png'), false);
+            }, 'image/png');
+        } else {
+            triggerDownload(canvas.toDataURL('image/png'), false);
+        }
+    }
+
+    $('#btnDownloadReceiptPng').click(function () {
+        if (activeReceiptBooking) downloadReceiptAsPng(activeReceiptBooking);
     });
 
     function buildDateStrip() {
@@ -617,7 +943,6 @@ $(function () {
     }
 
     function runLiveGpsAction(mode) {
-        // mode: 'nearest' | 'autodetect' | 'nearest_route'
         liveMap.init();
         liveMap.startLiveTracking(true, (loc) => {
             userLat = loc.lat;
@@ -732,7 +1057,6 @@ $(function () {
         liveMap.plotCourts(filtered, fitBounds);
     }
 
-    // Instant Search & Live Map Filter Listeners (0 refresh, listens to every keystroke)
     $('#courtSearch').on('input', () => applyFiltersAndRender(false));
     $('#timeWindowFilter, #filterBarangay, #filterOwnerName, #filterLiveStatus').on('change', function () {
         const isMapFilter = this.id === 'filterBarangay' || this.id === 'filterOwnerName';
@@ -853,18 +1177,56 @@ $(function () {
         });
     });
 
-    // Gallery + Reviews modal
+    // Gallery + Large Full-View Viewer + Fullscreen Lightbox + Reviews
+    function renderGalleryStage() {
+        if (!galleryPhotos.length) return;
+        if (galleryIndex < 0) galleryIndex = galleryPhotos.length - 1;
+        if (galleryIndex >= galleryPhotos.length) galleryIndex = 0;
+
+        const cur = galleryPhotos[galleryIndex];
+        const caption = cur.caption || galleryCourtTitle;
+        const multi = galleryPhotos.length > 1;
+
+        $('#galMainImg').attr('src', cur.file_path);
+        $('#galMainCaption').text(caption);
+        $('#galCounter').text(`${galleryIndex + 1} / ${galleryPhotos.length}`);
+        $('#galPrevBtn, #galNextBtn').toggle(multi);
+
+        $('#lbImg').attr('src', cur.file_path);
+        $('#lbTitle').text(galleryCourtTitle);
+        $('#lbCaption').text(caption);
+        $('#lbCounter').text(`Photo ${galleryIndex + 1} of ${galleryPhotos.length}`);
+        $('#lbPrevBtn, #lbNextBtn').toggle(multi);
+
+        $('.gallery-thumb-card').removeClass('active');
+        $(`.gallery-thumb-card[data-idx="${galleryIndex}"]`).addClass('active');
+    }
+
     function openGallery(courtId) {
         const c = courtsData.find(x => String(x.court_id) === String(courtId));
         if (!c) return;
         galleryCourtId = c.court_id;
+        galleryCourtTitle = c.court_name;
         $('#galCourtName').text(c.court_name);
         $('#galCourtMeta').text(`Brgy. ${c.barangay} • ${c.barangay_address} • Owner: ${c.owner_name}`);
-        const photos = c.photos && c.photos.length ? c.photos : [{ file_path: c.cover_photo, caption: c.court_name, is_cover: 1 }];
-        $('#galPhotosGrid').html(photos.map(p => `<div class="col-md-6"><div class="position-relative">
-            <img src="${MP.esc(p.file_path)}" class="gallery-thumb" alt="">
-            ${parseInt(p.is_cover) === 1 ? '<span class="badge bg-success position-absolute top-0 start-0 m-2">Cover</span>' : ''}</div>
-            <div class="small text-muted mt-1 fw-semibold">${MP.esc(p.caption || c.court_name)}</div></div>`).join(''));
+
+        galleryPhotos = (c.photos && c.photos.length)
+            ? c.photos
+            : [{ file_path: c.cover_photo, caption: c.court_name, is_cover: 1 }];
+        galleryIndex = 0;
+
+        $('#galPhotosGrid').html(galleryPhotos.map((p, idx) => `
+            <div class="col-6 col-sm-4 col-md-3">
+                <div class="gallery-thumb-card ${idx === 0 ? 'active' : ''}" data-idx="${idx}">
+                    <div class="position-relative">
+                        <img src="${MP.esc(p.file_path)}" class="gallery-thumb" alt="">
+                        ${parseInt(p.is_cover) === 1 ? '<span class="badge bg-success position-absolute top-0 start-0 m-1" style="font-size:.65rem">Cover</span>' : ''}
+                    </div>
+                    <div class="small text-muted text-truncate mt-1 px-1 fw-semibold" style="font-size:.74rem">${MP.esc(p.caption || c.court_name)}</div>
+                </div>
+            </div>`).join(''));
+
+        renderGalleryStage();
 
         $('#galReviewsList').html('<div class="text-muted">Loading reviews...</div>');
         $.getJSON('api/reviews.php', { court_id: c.court_id }, (res) => {
@@ -878,8 +1240,53 @@ $(function () {
         bootstrap.Modal.getOrCreateInstance(document.getElementById('modalGallery')).show();
     }
 
+    $(document).on('click', '.gallery-thumb-card', function () {
+        galleryIndex = parseInt($(this).data('idx'), 10) || 0;
+        renderGalleryStage();
+    });
+
+    $('#galPrevBtn, #lbPrevBtn').click(function (e) {
+        e.stopPropagation();
+        galleryIndex--;
+        renderGalleryStage();
+    });
+
+    $('#galNextBtn, #lbNextBtn').click(function (e) {
+        e.stopPropagation();
+        galleryIndex++;
+        renderGalleryStage();
+    });
+
+    $('#galMainStage, #btnOpenLightbox').click(function (e) {
+        e.stopPropagation();
+        renderGalleryStage();
+        $('#photoLightbox').addClass('open');
+    });
+
+    $('#btnCloseLightbox').click(() => $('#photoLightbox').removeClass('open'));
+    $('#lbBackdrop').click(function (e) {
+        if (e.target === this) $('#photoLightbox').removeClass('open');
+    });
+
+    $(document).on('keydown', function (e) {
+        if ($('#photoLightbox').hasClass('open')) {
+            if (e.key === 'Escape') {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                $('#photoLightbox').removeClass('open');
+            } else if (e.key === 'ArrowLeft') {
+                galleryIndex--;
+                renderGalleryStage();
+            } else if (e.key === 'ArrowRight') {
+                galleryIndex++;
+                renderGalleryStage();
+            }
+        }
+    });
+
     $(document).on('click', '.btn-open-gallery', function (e) { e.stopPropagation(); openGallery($(this).data('court')); });
     $('#btnBookFromGallery').click(function () {
+        $('#photoLightbox').removeClass('open');
         bootstrap.Modal.getOrCreateInstance(document.getElementById('modalGallery')).hide();
         if (galleryCourtId) openBookingModal(galleryCourtId);
     });
@@ -912,8 +1319,7 @@ $(function () {
         $('#bkDate').val(selectedDate);
         $('#bkStart').val(startStr);
         $('#bkEnd').val(endStr);
-        $('#bkPayMethod').val('Pay at Venue').trigger('change');
-        $('#bkPayRef').val('');
+        $('#bkPayMethod').val('Pay at Venue');
         let opts = '';
         const total = parseInt(c.total_courts) || 1;
         for (let i = 1; i <= total; i++) opts += `<option value="${i}" ${i === parseInt(preselectCourtNum) ? 'selected' : ''}>Court #${i}</option>`;
@@ -921,10 +1327,6 @@ $(function () {
         recalcModalPrice();
         bootstrap.Modal.getOrCreateInstance(document.getElementById('modalBook')).show();
     }
-
-    $('#bkPayMethod').on('change', function () {
-        $('#bkPayRefWrap').toggleClass('d-none', $(this).val() === 'Pay at Venue');
-    });
 
     function validateSlotRange() {
         const c = activeModalCourt, $msg = $('#bkConflict'), $btn = $('#btnSubmitBooking');
@@ -977,13 +1379,7 @@ $(function () {
 
     $('#btnSubmitBooking').click(function () {
         if (!validateSlotRange()) return;
-        const payMethod = $('#bkPayMethod').val();
-        const payRef = $('#bkPayRef').val().trim();
-        if (payMethod !== 'Pay at Venue' && !payRef) {
-            MP.toast(`Please enter your ${payMethod} reference number.`, false);
-            $('#bkPayRef').focus();
-            return;
-        }
+        const payMethod = $('#bkPayMethod').val() || 'Pay at Venue';
         const btn = $(this).prop('disabled', true);
         $.ajax({
             url: 'api/bookings.php', type: 'POST', contentType: 'application/json',
@@ -991,7 +1387,7 @@ $(function () {
                 court_id: $('#bkCourtId').val(), court_number: $('#bkCourtNum').val(),
                 booking_type: $('#bkType').val(), booking_date: $('#bkDate').val(),
                 start_time: $('#bkStart').val(), end_time: $('#bkEnd').val(),
-                players_count: $('#bkPlayers').val(), payment_method: payMethod, payment_reference: payRef
+                players_count: $('#bkPlayers').val(), payment_method: payMethod, payment_reference: ''
             }),
             success: (res) => {
                 btn.prop('disabled', false);
@@ -1069,7 +1465,7 @@ $(function () {
         });
     });
 
-    // MY BOOKINGS, CANCEL RESERVATION, OFFICIAL RECEIPT & REVIEWS
+    // MY BOOKINGS, CANCEL RESERVATION, OFFICIAL RECEIPT (PNG) & REVIEWS
     function loadMyBookings() {
         if (!IS_LOGGED_IN) return;
         $.getJSON('api/bookings.php', function (res) {
@@ -1084,11 +1480,11 @@ $(function () {
                 if (b.status === 'Pending') {
                     btns += `<button class="btn btn-sm btn-outline-danger btn-pill btn-cancel-bk" data-id="${b.booking_id}">Cancel</button>`;
                 } else if (b.status === 'Approved') {
-                    btns += `<button class="btn btn-sm btn-outline-primary btn-pill btn-my-rcpt me-1" data-id="${b.booking_id}"><i class="bi bi-printer me-1"></i>Receipt</button>`;
+                    btns += `<button class="btn btn-sm btn-outline-primary btn-pill btn-my-rcpt me-1" data-id="${b.booking_id}"><i class="bi bi-download me-1"></i>Receipt</button>`;
                     btns += `<button class="btn btn-sm btn-outline-warning btn-pill btn-open-rev me-1" data-cid="${b.court_id}" data-cname="${MP.esc(b.court_name)}"><i class="bi bi-star-fill"></i></button>`;
                     btns += `<button class="btn btn-sm btn-outline-danger btn-pill btn-cancel-bk" data-id="${b.booking_id}">Cancel</button>`;
                 } else if (b.status === 'Completed') {
-                    btns += `<button class="btn btn-sm btn-outline-primary btn-pill btn-my-rcpt me-1" data-id="${b.booking_id}"><i class="bi bi-printer me-1"></i>Receipt</button>`;
+                    btns += `<button class="btn btn-sm btn-outline-primary btn-pill btn-my-rcpt me-1" data-id="${b.booking_id}"><i class="bi bi-download me-1"></i>Receipt</button>`;
                     btns += `<button class="btn btn-sm btn-outline-warning btn-pill btn-open-rev" data-cid="${b.court_id}" data-cname="${MP.esc(b.court_name)}">Rate</button>`;
                 }
 
@@ -1119,7 +1515,7 @@ $(function () {
 
     $(document).on('click', '.btn-my-rcpt', function () {
         const b = myBookingsData.find(x => String(x.booking_id) === String($(this).data('id')));
-        if (b) MP.openPrintableReceipt(b);
+        if (b) openReceiptModal(b);
     });
 
     $(document).on('click', '.btn-open-rev', function () {
@@ -1139,6 +1535,8 @@ $(function () {
     });
 
     // Initial Loads + Real-Time Live Sync (Zero-Refresh)
+    liveMap.init();
+    liveMap.setLayer('street');
     buildDateStrip();
     loadCourts(true);
     loadOpenPlays();
