@@ -155,7 +155,7 @@ $jsonFlags  = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
     <div class="mp-bar">
         <a href="player_portal.php" class="mp-brand"><img src="logo.png" class="logo" alt="MatiPickle">MatiPickle</a>
         <span class="mp-divider"></span>
-        <img src="assets/img/seal.png" class="mp-seal" alt="City of Mati">
+        <img src="seal.png" class="mp-seal" alt="City of Mati">
 
         <nav class="mp-nav">
             <button class="mp-link nav-tab-btn active" data-sec="secCourts">Courts &amp; Time Slots</button>
