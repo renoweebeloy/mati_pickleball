@@ -20,7 +20,7 @@ require_once __DIR__ . '/patterns/CreationalPatterns.php';
 $profile   = UserRoleFactory::create($role);
 $lastLogin = $_COOKIE['pickle_last_login'] ?? 'Active Session';
 $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
-$ownerName = $_SESSION['owner_name'] ?: ($_SESSION['full_name'] ?? 'Court Owner');
+$ownerName = trim((string)($_SESSION['owner_name'] ?? $_SESSION['full_name'] ?? $_SESSION['name'] ?? 'Court Owner'));
 $ownerCode = $_SESSION['owner_code'] ?? 'OWN';
 $initial   = strtoupper(mb_substr($ownerName, 0, 1));
 ?>
@@ -64,8 +64,15 @@ $initial   = strtoupper(mb_substr($ownerName, 0, 1));
         .popup-photos img{height:82px;object-fit:cover;flex:1;min-width:0}
         .venue-card{border:1px solid var(--line);border-radius:16px;padding:16px;background:#fff;transition:box-shadow .15s}
         .venue-card:hover{box-shadow:0 10px 24px rgba(15,23,42,.06)}
+        .venue-lbl{font-size:.63rem;letter-spacing:-.01em;white-space:nowrap}
+        .loc-editor-wrap{position:relative;height:360px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#0f172a}
+        #locEditMap{position:absolute;inset:0;z-index:1}
+        .loc-map-tools{position:absolute;top:10px;left:10px;z-index:500;display:flex;gap:6px}
+        .loc-map-tools .btn{border-radius:99px;font-weight:700;font-size:.74rem;box-shadow:0 4px 10px rgba(0,0,0,.25)}
+        .coord-pill{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.78rem}
     </style>
-    <link rel="icon" type="image/jpeg" href="assets/img/favicon.jpg?v=3">
+    <!-- UI upgrade layer: keep AFTER the inline <style> so it overrides it -->
+    <link href="assets/css/owner_upgrade.css?v=1" rel="stylesheet">
 </head>
 <body>
 
@@ -157,7 +164,6 @@ $initial   = strtoupper(mb_substr($ownerName, 0, 1));
     </div>
 
     <div class="tab-content">
-        <!-- TAB 1: CUSTOMER BOOKINGS & RECEIPTS -->
         <div class="tab-pane fade show active" id="tabBookings">
             <div class="panel">
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
@@ -183,13 +189,12 @@ $initial   = strtoupper(mb_substr($ownerName, 0, 1));
             </div>
         </div>
 
-        <!-- TAB 2: MY VENUE OPERATIONS & LIVE STATUS -->
         <div class="tab-pane fade" id="tabVenues">
             <div class="panel">
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                     <div>
                         <h5 class="panel-title">My Venue Operations, Live Availability &amp; Photos</h5>
-                        <small class="text-muted">Update your hourly/Open Play rates, live Open/Busy/Full/Closed status, operating hours, closed days, and map pinpoint.</small>
+                        <small class="text-muted">Update your hourly/Open Play rates, Available Courts, Total Courts, live status, operating hours, closed days, and exact map pinpoint.</small>
                     </div>
                     <button class="btn btn-lime btn-sm px-3 py-2" data-bs-toggle="modal" data-bs-target="#modalAddCourt"><i class="bi bi-plus-lg me-1"></i>Add Branch</button>
                 </div>
@@ -199,7 +204,6 @@ $initial   = strtoupper(mb_substr($ownerName, 0, 1));
             </div>
         </div>
 
-        <!-- TAB 3: OPEN PLAY SESSIONS -->
         <div class="tab-pane fade" id="tabSessions">
             <div class="panel">
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
@@ -218,24 +222,27 @@ $initial   = strtoupper(mb_substr($ownerName, 0, 1));
             </div>
         </div>
 
-        <!-- TAB 4: MY VENUES ON MATI MAP -->
         <div class="tab-pane fade" id="tabOwnerMap">
             <div class="panel">
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                     <div>
                         <h5 class="panel-title">My Registered Courts on the City of Mati Map</h5>
-                        <small class="text-muted">Verify your exact pinpointed locations and live status badges as players see them. (Court Owners manage their own venues only.)</small>
+                        <small class="text-muted">Verify your exact pinpointed locations or pick a court below to update its map pin directly in the database.</small>
                     </div>
-                    <div class="d-flex gap-2">
+                    <div class="d-flex flex-wrap gap-2 align-items-center">
                         <select id="ownerMapBrgy" class="form-select form-select-sm" style="width:auto"></select>
+                        <select id="ownerMapEditSelect" class="form-select form-select-sm" style="width:auto;min-width:190px">
+                            <option value="">Select court to edit pin...</option>
+                        </select>
+                        <button class="btn btn-sm btn-lime btn-pill px-3" id="btnOpenMapPinEditor"><i class="bi bi-geo-alt-fill me-1"></i>Edit Map Pin</button>
                         <button class="btn btn-sm btn-outline-primary btn-pill" id="btnOwnerGps"><i class="bi bi-crosshair me-1"></i>My GPS</button>
                     </div>
                 </div>
                 <div class="owner-map-card" id="ownerMapCard">
                     <div id="ownerMatiMap"></div>
                     <div class="map-tools">
-                        <button type="button" class="btn btn-dark owner-layer-btn" data-layer="satellite">Satellite</button>
-                        <button type="button" class="btn btn-light owner-layer-btn" data-layer="street">Street</button>
+                        <button type="button" class="btn btn-light owner-layer-btn" data-layer="satellite">Satellite</button>
+                        <button type="button" class="btn btn-dark owner-layer-btn" data-layer="street">Street</button>
                     </div>
                     <div class="nav-drawer">
                         <div class="nav-drawer-head">
@@ -251,7 +258,6 @@ $initial   = strtoupper(mb_substr($ownerName, 0, 1));
             </div>
         </div>
 
-        <!-- TAB 5: ACTIVITY LOGS -->
         <div class="tab-pane fade" id="tabLogs">
             <div class="panel">
                 <h5 class="panel-title">Court Activity Logs</h5>
@@ -267,7 +273,71 @@ $initial   = strtoupper(mb_substr($ownerName, 0, 1));
     </div>
 </div>
 
-<!-- MODAL: REGISTER ADDITIONAL COURT (WITH BARANGAY AUTOSUGGEST, STRICT 11-DIGIT PHONE & MAP PINPOINT) -->
+<!-- MODAL: DEDICATED MAP LOCATION EDITOR -->
+<div class="modal fade" id="modalEditLocation" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content shadow">
+            <div class="modal-header border-0 pb-0">
+                <div>
+                    <h5 class="modal-title fw-bold mb-0"><i class="bi bi-pin-map-fill text-danger me-2"></i><span id="locModalTitle">Set Court Map Location</span></h5>
+                    <small class="text-muted">Click on the map, drag the pin, use GPS, or paste Google Maps coordinates, then save to update the database.</small>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body pt-3">
+                <input type="hidden" id="locCourtId">
+
+                <div class="row g-2 mb-2">
+                    <div class="col-md-6 brgy-suggest-wrap">
+                        <label class="form-label small fw-bold">Barangay / Address in Mati City</label>
+                        <input type="text" id="locAddr" class="form-control form-control-sm" autocomplete="off" placeholder="Search barangay...">
+                        <input type="hidden" id="locBrgy" value="Central">
+                        <div id="locBrgyList" class="brgy-suggest-list"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold">Paste Google Maps Link or Lat, Lng</label>
+                        <div class="input-group input-group-sm">
+                            <input type="text" id="locGmapsPaste" class="form-control" placeholder="e.g., 6.955123, 126.216543 or Maps URL">
+                            <button type="button" class="btn btn-outline-secondary" id="btnApplyLocPaste">Apply</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="loc-editor-wrap mb-2">
+                    <div id="locEditMap"></div>
+                    <div class="loc-map-tools">
+                        <button type="button" class="btn btn-light loc-layer-btn" data-layer="satellite">Satellite</button>
+                        <button type="button" class="btn btn-dark loc-layer-btn" data-layer="street">Street</button>
+                        <button type="button" class="btn btn-light" id="btnLocUseGps"><i class="bi bi-crosshair me-1"></i>Use My GPS</button>
+                    </div>
+                </div>
+
+                <div class="row g-2 align-items-end">
+                    <div class="col-6 col-md-4">
+                        <label class="form-label small fw-bold">Latitude</label>
+                        <input type="number" step="0.000001" id="locLat" class="form-control form-control-sm coord-pill">
+                    </div>
+                    <div class="col-6 col-md-4">
+                        <label class="form-label small fw-bold">Longitude</label>
+                        <input type="number" step="0.000001" id="locLng" class="form-control form-control-sm coord-pill">
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <a href="#" target="_blank" rel="noopener" id="locVerifyGmaps" class="btn btn-sm btn-outline-dark w-100">
+                            <i class="bi bi-box-arrow-up-right me-1"></i>Check in Google Maps
+                        </a>
+                    </div>
+                </div>
+                <div class="small mt-2 text-muted" id="locStatusText">Click or drag the marker onto your court's exact building/lot.</div>
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-light btn-pill px-4" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" id="btnSaveLocation" class="btn btn-lime px-4 py-2"><i class="bi bi-check2-circle me-1"></i>Save Location to Database</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: REGISTER ADDITIONAL COURT -->
 <div class="modal fade" id="modalAddCourt" tabindex="-1">
     <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content shadow">
@@ -303,7 +373,7 @@ $initial   = strtoupper(mb_substr($ownerName, 0, 1));
                     </div>
                 </div>
                 <div class="row g-2 mb-2">
-                    <div class="col-4 col-md-2"><label class="form-label small fw-bold">Courts</label><input type="number" id="newCourtTotal" class="form-control form-control-sm" value="2" min="1" max="30"></div>
+                    <div class="col-4 col-md-2"><label class="form-label small fw-bold">Total Courts</label><input type="number" id="newCourtTotal" class="form-control form-control-sm" value="2" min="1" max="30"></div>
                     <div class="col-4 col-md-3"><label class="form-label small fw-bold">Hourly Rate (₱)</label><input type="number" id="newCourtRate" class="form-control form-control-sm" value="180" min="0"></div>
                     <div class="col-4 col-md-3"><label class="form-label small fw-bold">Open Play (₱)</label><input type="number" id="newCourtFee" class="form-control form-control-sm" value="100" min="0"></div>
                     <div class="col-6 col-md-2"><label class="form-label small fw-bold">Opens</label><input type="time" id="newCourtOpen" class="form-control form-control-sm" value="08:00"></div>
@@ -332,13 +402,25 @@ $initial   = strtoupper(mb_substr($ownerName, 0, 1));
                     <label class="form-label small fw-bold mb-0"><i class="bi bi-pin-map-fill text-danger me-1"></i>Pinpoint Exact Location on Mati City Map *</label>
                     <button type="button" class="btn btn-sm btn-outline-primary btn-pill py-0 px-2" id="btnAddUseGps"><i class="bi bi-crosshair me-1"></i>Use My GPS</button>
                 </div>
-                <div id="addCourtPinMap" class="pinpoint-map-box mb-1"></div>
-                <div class="d-flex justify-content-between small text-muted mb-2">
-                    <span id="addPinLabel">Click or drag the pin to the exact court location inside Mati City.</span>
-                    <span>Required before submitting</span>
+                <div id="addCourtPinMap" class="pinpoint-map-box mb-2"></div>
+                <div class="row g-2 mb-2">
+                    <div class="col-6 col-md-3">
+                        <label class="form-label small fw-bold">Latitude</label>
+                        <input type="number" step="0.000001" id="newCourtLat" class="form-control form-control-sm coord-pill" value="<?= MATI_DEFAULT_LAT ?>">
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <label class="form-label small fw-bold">Longitude</label>
+                        <input type="number" step="0.000001" id="newCourtLng" class="form-control form-control-sm coord-pill" value="<?= MATI_DEFAULT_LNG ?>">
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="form-label small fw-bold">Paste Google Maps Link or Lat, Lng</label>
+                        <div class="input-group input-group-sm">
+                            <input type="text" id="addGmapsPaste" class="form-control" placeholder="6.9551, 126.2165 or Maps URL">
+                            <button type="button" class="btn btn-outline-secondary" id="btnApplyAddPaste">Apply</button>
+                        </div>
+                    </div>
                 </div>
-                <input type="hidden" id="newCourtLat" value="<?= MATI_DEFAULT_LAT ?>">
-                <input type="hidden" id="newCourtLng" value="<?= MATI_DEFAULT_LNG ?>">
+                <div class="small text-muted mb-2" id="addPinLabel">Click or drag the pin to the exact court location inside Mati City.</div>
 
                 <label class="form-label small fw-bold">Court Photos (Optional — JPG, PNG, WEBP)</label>
                 <input type="file" id="newCourtPhotos" class="form-control form-control-sm" accept="image/jpeg,image/png,image/webp" multiple>
@@ -387,10 +469,25 @@ $initial   = strtoupper(mb_substr($ownerName, 0, 1));
                     <label class="form-label small fw-bold mb-0">Map Pinpoint Location</label>
                     <button type="button" class="btn btn-sm btn-outline-primary btn-pill py-0 px-2" id="btnEditUseGps"><i class="bi bi-crosshair me-1"></i>Use My GPS</button>
                 </div>
-                <div id="editCourtPinMap" class="pinpoint-map-box mb-1"></div>
+                <div id="editCourtPinMap" class="pinpoint-map-box mb-2"></div>
+                <div class="row g-2 mb-1">
+                    <div class="col-6 col-md-3">
+                        <label class="form-label small fw-bold">Latitude</label>
+                        <input type="number" step="0.000001" id="ecLat" class="form-control form-control-sm coord-pill">
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <label class="form-label small fw-bold">Longitude</label>
+                        <input type="number" step="0.000001" id="ecLng" class="form-control form-control-sm coord-pill">
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="form-label small fw-bold">Paste Google Maps Link or Lat, Lng</label>
+                        <div class="input-group input-group-sm">
+                            <input type="text" id="ecGmapsPaste" class="form-control" placeholder="6.9551, 126.2165 or Maps URL">
+                            <button type="button" class="btn btn-outline-secondary" id="btnApplyEcPaste">Apply</button>
+                        </div>
+                    </div>
+                </div>
                 <div class="small text-muted" id="editPinLabel"></div>
-                <input type="hidden" id="ecLat">
-                <input type="hidden" id="ecLng">
             </div>
             <div class="modal-footer border-0 pt-0"><button id="btnSaveDetails" class="btn btn-lime w-100 py-2">Save Venue Changes</button></div>
         </div>
@@ -499,10 +596,10 @@ $initial   = strtoupper(mb_substr($ownerName, 0, 1));
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="assets/js/mati_barangays.js"></script>
-<script src="assets/js/common.js"></script>
+<script src="assets/js/mati_barangays.js?v=6"></script>
+<script src="assets/js/common.js?v=5"></script>
 <script src="assets/js/realtime.js"></script>
-<script src="assets/js/mati_map.js"></script>
+<script src="assets/js/mati_map.js?v=6"></script>
 <script>
 const API_KEY = <?= json_encode(PICKLE_API_KEY, $jsonFlags) ?>;
 const MATI_CENTER = [<?= (float)MATI_DEFAULT_LAT ?>, <?= (float)MATI_DEFAULT_LNG ?>];
@@ -522,6 +619,39 @@ $(function () {
     let allBookings = [];
     let allSessions = [];
     let activePhotoCourtId = null;
+    let pendingEditCoords = null;
+
+    let locMap = null;
+    let locMarker = null;
+    let locSatLayer = null;
+    let locStreetLayer = null;
+    let pendingLocCoords = null;
+
+    function isWithinMatiBounds(lat, lng) {
+        return Number.isFinite(lat) && Number.isFinite(lng) &&
+            lat >= MATI_BOUNDS[0][0] && lat <= MATI_BOUNDS[1][0] &&
+            lng >= MATI_BOUNDS[0][1] && lng <= MATI_BOUNDS[1][1];
+    }
+
+    function parseCoordsInput(raw) {
+        const text = String(raw || '').trim();
+        if (!text) return null;
+        const patterns = [
+            /@(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/,
+            /[?&](?:q|ll)=(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/,
+            /!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/,
+            /(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)/
+        ];
+        for (const re of patterns) {
+            const m = text.match(re);
+            if (m) {
+                const lat = parseFloat(m[1]);
+                const lng = parseFloat(m[2]);
+                if (Number.isFinite(lat) && Number.isFinite(lng)) return { lat, lng };
+            }
+        }
+        return null;
+    }
 
     const notifBell = new NotificationBell({
         badgeSel: '#ownerNotifBadge',
@@ -529,7 +659,6 @@ $(function () {
         markAllSel: '#ownerMarkAllRead'
     });
 
-    // Pinpoint Pickers for Add Court & Edit Court modals
     const addPinPicker = new MatiPinpointPicker({
         containerId: 'addCourtPinMap', latInput: '#newCourtLat', lngInput: '#newCourtLng',
         coordsLabel: '#addPinLabel', bounds: MATI_BOUNDS, defaultCenter: MATI_CENTER
@@ -541,19 +670,249 @@ $(function () {
 
     attachBarangayAutosuggest('#newCourtAddr', '#newCourtBrgyList', '#newCourtBrgy', item => addPinPicker.setPoint(item.lat, item.lng, true));
     attachBarangayAutosuggest('#ecAddr', '#ecBrgyList', '#ecBrgy', item => editPinPicker.setPoint(item.lat, item.lng, true));
+    attachBarangayAutosuggest('#locAddr', '#locBrgyList', '#locBrgy', item => setLocPoint(item.lat, item.lng, true));
 
-    $('#modalAddCourt').on('shown.bs.modal', () => addPinPicker.ensureInit());
+    $('#modalAddCourt').on('shown.bs.modal', () => {
+        const lat = parseFloat($('#newCourtLat').val()) || MATI_CENTER[0];
+        const lng = parseFloat($('#newCourtLng').val()) || MATI_CENTER[1];
+        addPinPicker.ensureInit(lat, lng);
+        addPinPicker.setPoint(lat, lng, false);
+        if (addPinPicker.map) addPinPicker.map.invalidateSize(true);
+    });
+
+    $('#modalEditCourt').on('shown.bs.modal', () => {
+        const lat = pendingEditCoords ? pendingEditCoords.lat : (parseFloat($('#ecLat').val()) || MATI_CENTER[0]);
+        const lng = pendingEditCoords ? pendingEditCoords.lng : (parseFloat($('#ecLng').val()) || MATI_CENTER[1]);
+        editPinPicker.ensureInit(lat, lng);
+        editPinPicker.setPoint(lat, lng, true);
+        if (editPinPicker.map) editPinPicker.map.invalidateSize(true);
+    });
+
     $('#btnAddUseGps').click(() => addPinPicker.useMyGps());
     $('#btnEditUseGps').click(() => editPinPicker.useMyGps());
 
-    // Owner Map (Read-only display of owner's own courts)
+    $('#newCourtLat, #newCourtLng').on('change', () => {
+        const lat = parseFloat($('#newCourtLat').val());
+        const lng = parseFloat($('#newCourtLng').val());
+        if (isWithinMatiBounds(lat, lng)) addPinPicker.setPoint(lat, lng, true);
+    });
+    $('#ecLat, #ecLng').on('change', () => {
+        const lat = parseFloat($('#ecLat').val());
+        const lng = parseFloat($('#ecLng').val());
+        if (isWithinMatiBounds(lat, lng)) editPinPicker.setPoint(lat, lng, true);
+    });
+
+    $('#btnApplyAddPaste').click(() => {
+        const pt = parseCoordsInput($('#addGmapsPaste').val());
+        if (!pt || !isWithinMatiBounds(pt.lat, pt.lng)) {
+            MP.toast('Invalid coordinates or outside Mati City bounds.', false);
+            return;
+        }
+        $('#newCourtLat').val(pt.lat.toFixed(6));
+        $('#newCourtLng').val(pt.lng.toFixed(6));
+        addPinPicker.setPoint(pt.lat, pt.lng, true);
+        MP.toast('Pin moved to pasted coordinates.');
+    });
+
+    $('#btnApplyEcPaste').click(() => {
+        const pt = parseCoordsInput($('#ecGmapsPaste').val());
+        if (!pt || !isWithinMatiBounds(pt.lat, pt.lng)) {
+            MP.toast('Invalid coordinates or outside Mati City bounds.', false);
+            return;
+        }
+        $('#ecLat').val(pt.lat.toFixed(6));
+        $('#ecLng').val(pt.lng.toFixed(6));
+        editPinPicker.setPoint(pt.lat, pt.lng, true);
+        MP.toast('Pin moved to pasted coordinates.');
+    });
+
+    function initLocMap(lat, lng) {
+        if (!locMap) {
+            locMap = L.map('locEditMap', {
+                center: [lat, lng],
+                zoom: 17,
+                maxBounds: MATI_BOUNDS,
+                maxBoundsViscosity: 0.85
+            });
+            locSatLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+                maxZoom: 19,
+                attribution: 'Imagery &copy; Esri'
+            });
+            locStreetLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19,
+                attribution: '&copy; OpenStreetMap'
+            });
+            // Street view default
+            locStreetLayer.addTo(locMap);
+
+            locMarker = L.marker([lat, lng], { draggable: true }).addTo(locMap);
+            locMarker.on('dragend', () => {
+                const pos = locMarker.getLatLng();
+                setLocPoint(pos.lat, pos.lng, false);
+            });
+            locMap.on('click', (e) => {
+                setLocPoint(e.latlng.lat, e.latlng.lng, false);
+            });
+        }
+        setLocPoint(lat, lng, true);
+        setTimeout(() => locMap.invalidateSize(true), 80);
+    }
+
+    function setLocPoint(lat, lng, fly) {
+        const fixedLat = parseFloat(lat);
+        const fixedLng = parseFloat(lng);
+        if (!Number.isFinite(fixedLat) || !Number.isFinite(fixedLng)) return;
+
+        $('#locLat').val(fixedLat.toFixed(6));
+        $('#locLng').val(fixedLng.toFixed(6));
+        $('#locVerifyGmaps').attr('href', `https://www.google.com/maps?q=${fixedLat.toFixed(6)},${fixedLng.toFixed(6)}`);
+
+        if (isWithinMatiBounds(fixedLat, fixedLng)) {
+            $('#locStatusText').removeClass('text-danger').addClass('text-success')
+                .html(`<i class="bi bi-check-circle-fill me-1"></i>Pinned at <b>${fixedLat.toFixed(6)}, ${fixedLng.toFixed(6)}</b> inside Mati City.`);
+        } else {
+            $('#locStatusText').removeClass('text-success').addClass('text-danger')
+                .html(`<i class="bi bi-exclamation-triangle-fill me-1"></i>Coordinates (${fixedLat.toFixed(6)}, ${fixedLng.toFixed(6)}) are outside Mati City bounds.`);
+        }
+
+        if (locMarker) locMarker.setLatLng([fixedLat, fixedLng]);
+        if (locMap && fly) locMap.setView([fixedLat, fixedLng], Math.max(locMap.getZoom(), 17), { animate: true });
+    }
+
+    function openLocationEditor(courtId) {
+        const c = managedCourts.find(x => String(x.court_id) === String(courtId));
+        if (!c) {
+            MP.toast('Please select a court first.', false);
+            return;
+        }
+        const lat = parseFloat(c.latitude);
+        const lng = parseFloat(c.longitude);
+        const startLat = isWithinMatiBounds(lat, lng) ? lat : MATI_CENTER[0];
+        const startLng = isWithinMatiBounds(lat, lng) ? lng : MATI_CENTER[1];
+
+        $('#locCourtId').val(c.court_id);
+        $('#locModalTitle').text('Set Location: ' + c.court_name);
+        $('#locAddr').val(c.barangay_address || '');
+        $('#locBrgy').val(c.barangay || 'Central');
+        $('#locGmapsPaste').val('');
+        pendingLocCoords = { lat: startLat, lng: startLng };
+
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('modalEditLocation')).show();
+    }
+
+    $('#modalEditLocation').on('shown.bs.modal', () => {
+        const pt = pendingLocCoords || { lat: MATI_CENTER[0], lng: MATI_CENTER[1] };
+        initLocMap(pt.lat, pt.lng);
+    });
+
+    $('.loc-layer-btn').click(function () {
+        if (!locMap) return;
+        $('.loc-layer-btn').removeClass('btn-dark').addClass('btn-light');
+        $(this).removeClass('btn-light').addClass('btn-dark');
+        if ($(this).data('layer') === 'satellite') {
+            if (locMap.hasLayer(locStreetLayer)) locMap.removeLayer(locStreetLayer);
+            if (!locMap.hasLayer(locSatLayer)) locSatLayer.addTo(locMap);
+        } else {
+            if (locMap.hasLayer(locSatLayer)) locMap.removeLayer(locSatLayer);
+            if (!locMap.hasLayer(locStreetLayer)) locStreetLayer.addTo(locMap);
+        }
+    });
+
+    $('#locLat, #locLng').on('change', () => {
+        const lat = parseFloat($('#locLat').val());
+        const lng = parseFloat($('#locLng').val());
+        if (Number.isFinite(lat) && Number.isFinite(lng)) setLocPoint(lat, lng, true);
+    });
+
+    $('#btnApplyLocPaste').click(() => {
+        const pt = parseCoordsInput($('#locGmapsPaste').val());
+        if (!pt) {
+            MP.toast('Could not read coordinates. Paste format like 6.955123, 126.216543 or a Google Maps URL.', false);
+            return;
+        }
+        if (!isWithinMatiBounds(pt.lat, pt.lng)) {
+            MP.toast('Those coordinates are outside Mati City bounds.', false);
+            return;
+        }
+        setLocPoint(pt.lat, pt.lng, true);
+        MP.toast('Pin moved to pasted coordinates.');
+    });
+
+    $('#btnLocUseGps').click(() => {
+        if (!navigator.geolocation) {
+            MP.toast('Geolocation is not supported by your browser.', false);
+            return;
+        }
+        navigator.geolocation.getCurrentPosition(
+            (pos) => {
+                const lat = pos.coords.latitude;
+                const lng = pos.coords.longitude;
+                if (!isWithinMatiBounds(lat, lng)) {
+                    MP.toast('Your current GPS location is outside Mati City bounds.', false);
+                    return;
+                }
+                setLocPoint(lat, lng, true);
+                MP.toast('Pin updated to your current GPS location.');
+            },
+            () => MP.toast('Unable to read GPS location. Check browser location permissions.', false),
+            { enableHighAccuracy: true, timeout: 10000 }
+        );
+    });
+
+    $('#btnSaveLocation').click(function () {
+        const courtId = $('#locCourtId').val();
+        const lat = parseFloat($('#locLat').val());
+        const lng = parseFloat($('#locLng').val());
+
+        if (!courtId) return;
+        if (!isWithinMatiBounds(lat, lng)) {
+            MP.toast('Please place the pin inside Mati City before saving.', false);
+            return;
+        }
+
+        const btn = $(this).prop('disabled', true);
+        $.ajax({
+            url: 'api/courts.php?id=' + courtId,
+            type: 'PUT',
+            contentType: 'application/json',
+            data: JSON.stringify({
+                barangay: $('#locBrgy').val(),
+                barangay_address: $('#locAddr').val().trim(),
+                latitude: parseFloat(lat.toFixed(6)),
+                longitude: parseFloat(lng.toFixed(6))
+            }),
+            success: (res) => {
+                btn.prop('disabled', false);
+                bootstrap.Modal.getOrCreateInstance(document.getElementById('modalEditLocation')).hide();
+                MP.toast(res.message || 'Court map location saved to database.');
+                loadCourts();
+                loadLogs();
+            },
+            error: (xhr) => {
+                btn.prop('disabled', false);
+                MP.fail(xhr);
+            }
+        });
+    });
+
+    $(document).on('click', '.btn-edit-location', function () {
+        openLocationEditor($(this).closest('.venue-card').data('id'));
+    });
+
+    $('#btnOpenMapPinEditor').click(() => {
+        const selectedId = $('#ownerMapEditSelect').val() || (managedCourts[0] ? managedCourts[0].court_id : '');
+        openLocationEditor(selectedId);
+    });
+
+    // builtinControls:false -> this page already has its own layer / overview buttons
     const ownerMap = new MatiLiveMap({
         containerId: 'ownerMatiMap', cardId: 'ownerMapCard', role: 'owner',
-        bounds: MATI_BOUNDS, center: MATI_CENTER
+        bounds: MATI_BOUNDS, center: MATI_CENTER, builtinControls: false
     });
 
     $('#btnTabOwnerMap').on('shown.bs.tab', () => {
         ownerMap.init();
+        ownerMap.setLayer('street');
         renderOwnerMap();
         setTimeout(() => ownerMap.map.invalidateSize(true), 120);
     });
@@ -577,7 +936,6 @@ $(function () {
     }
     $('#ownerMapBrgy').on('change', renderOwnerMap);
 
-    // BOOKINGS
     function filteredBookings() {
         const q = ($('#bkSearch').val() || '').toLowerCase().trim();
         const st = $('#bkFilterStatus').val(), pay = $('#bkFilterPay').val(), dt = $('#bkFilterDate').val();
@@ -675,7 +1033,6 @@ $(function () {
         a.click();
     });
 
-    // WALK-IN LOGGER
     $('#btnSubmitWalkIn').click(function () {
         const phone = $('#wiPhone').val().trim();
         if (phone && !MP.isValidPhPhone(phone)) { MP.toast('Phone must be 11 digits starting with 09 (numbers only).', false); return; }
@@ -705,48 +1062,52 @@ $(function () {
         });
     });
 
-    // MY VENUES & LIVE OPERATIONS (Replaces inaccurate table with clean per-venue cards)
     function loadCourts(callback) {
         $.getJSON('api/courts.php', { scope: 'manage' }, function (res) {
             managedCourts = res.data || [];
-            let liveCnt = 0, pendingCnt = 0, opts = '';
+            let liveCnt = 0, pendingCnt = 0, opts = '', mapOpts = '';
 
             const cardsHtml = managedCourts.map(c => {
                 const ap = c.approval_status;
                 if (ap === 'approved') { liveCnt++; opts += `<option value="${c.court_id}">${MP.esc(c.court_name)} (Brgy. ${MP.esc(c.barangay)})</option>`; }
                 if (ap === 'pending') pendingCnt++;
+                mapOpts += `<option value="${c.court_id}">${MP.esc(c.court_name)} (Brgy. ${MP.esc(c.barangay)})</option>`;
 
                 const apBadge = ap === 'approved' ? MP.pill('Approved & Live', 'ok') : (ap === 'pending' ? MP.pill('Awaiting Admin Review', 'wait') : MP.pill('Declined by Admin', 'bad'));
                 const ls = c.live_status || { code: c.status, label: c.status };
                 const lsKind = ls.code === 'Open' ? 'ok' : (ls.code === 'Busy' ? 'wait' : 'bad');
                 const photoCnt = (c.photos || []).length;
+                const latText = Number.isFinite(parseFloat(c.latitude)) ? parseFloat(c.latitude).toFixed(5) : '—';
+                const lngText = Number.isFinite(parseFloat(c.longitude)) ? parseFloat(c.longitude).toFixed(5) : '—';
 
                 return `<div class="venue-card" data-id="${c.court_id}">
                     <div class="row g-3 align-items-center">
-                        <div class="col-md-4 d-flex gap-3 align-items-center">
+                        <div class="col-xl-4 d-flex gap-3 align-items-center">
                             <img src="${MP.esc(c.cover_photo)}" class="rounded-3" style="width:92px;height:76px;object-fit:cover;border:1px solid var(--line)" alt="">
                             <div class="min-w-0">
                                 <div class="d-flex flex-wrap gap-1 mb-1"><span class="ref">${MP.esc(c.court_code)}</span>${apBadge}</div>
                                 <div class="fw-bold fs-6 text-truncate">${MP.esc(c.court_name)}</div>
                                 <div class="small text-muted"><i class="bi bi-geo-alt-fill text-danger me-1"></i>Brgy. ${MP.esc(c.barangay)} &bull; ${MP.esc(String(c.open_time).slice(0,5))}–${MP.esc(String(c.close_time).slice(0,5))}</div>
                                 <div class="small text-muted">Closed Days: <b>${MP.esc(c.closed_days || 'None')}</b> &bull; Live: ${MP.pill(ls.short || ls.code, lsKind)}</div>
+                                <div class="small text-muted coord-pill">Pin: ${latText}, ${lngText}</div>
                             </div>
                         </div>
-                        <div class="col-md-5">
+                        <div class="col-xl-5">
                             <div class="row g-2 small">
-                                <div class="col-4 col-sm-3"><label class="text-muted fw-bold d-block" style="font-size:.68rem">HOURLY (₱)</label><input type="number" class="form-control form-control-sm inp-hourly" value="${MP.esc(c.hourly_rate)}"></div>
-                                <div class="col-4 col-sm-3"><label class="text-muted fw-bold d-block" style="font-size:.68rem">OPEN PLAY</label><input type="number" class="form-control form-control-sm inp-openfee" value="${MP.esc(c.open_play_fee)}"></div>
-                                <div class="col-4 col-sm-2"><label class="text-muted fw-bold d-block" style="font-size:.68rem">OPEN</label><input type="number" class="form-control form-control-sm inp-avail" value="${MP.esc(c.available_courts)}" min="0"></div>
-                                <div class="col-4 col-sm-2"><label class="text-muted fw-bold d-block" style="font-size:.68rem">TOTAL</label><input type="number" class="form-control form-control-sm inp-total" value="${MP.esc(c.total_courts)}" min="1"></div>
-                                <div class="col-8 col-sm-2"><label class="text-muted fw-bold d-block" style="font-size:.68rem">STATUS</label>
+                                <div class="col-6 col-sm-2"><label class="text-muted fw-bold d-block venue-lbl">HOURLY (₱)</label><input type="number" class="form-control form-control-sm inp-hourly" value="${MP.esc(c.hourly_rate)}"></div>
+                                <div class="col-6 col-sm-2"><label class="text-muted fw-bold d-block venue-lbl">OPEN PLAY</label><input type="number" class="form-control form-control-sm inp-openfee" value="${MP.esc(c.open_play_fee)}"></div>
+                                <div class="col-6 col-sm-3"><label class="text-muted fw-bold d-block venue-lbl">AVAILABLE COURTS</label><input type="number" class="form-control form-control-sm inp-avail" value="${MP.esc(c.available_courts)}" min="0"></div>
+                                <div class="col-6 col-sm-2"><label class="text-muted fw-bold d-block venue-lbl">TOTAL COURTS</label><input type="number" class="form-control form-control-sm inp-total" value="${MP.esc(c.total_courts)}" min="1"></div>
+                                <div class="col-12 col-sm-3"><label class="text-muted fw-bold d-block venue-lbl">STATUS</label>
                                     <select class="form-select form-select-sm inp-status">
                                         ${['Open','Busy','Full','Closed','Maintenance'].map(s => `<option ${c.status === s ? 'selected' : ''}>${s}</option>`).join('')}
                                     </select>
                                 </div>
                             </div>
                         </div>
-                        <div class="col-md-3 d-flex flex-wrap gap-1 justify-content-md-end">
+                        <div class="col-xl-3 d-flex flex-wrap gap-1 justify-content-xl-end">
                             <button class="btn btn-sm btn-emerald btn-pill px-3 btn-save-court"><i class="bi bi-check2 me-1"></i>Save</button>
+                            <button class="btn btn-sm btn-outline-success btn-pill btn-edit-location" title="Set Exact Map Location"><i class="bi bi-geo-alt-fill me-1"></i>Pin</button>
                             <button class="btn btn-sm btn-outline-dark btn-pill btn-manage-photos" data-id="${c.court_id}"><i class="bi bi-camera-fill text-success me-1"></i>${photoCnt}</button>
                             <button class="btn btn-sm btn-outline-primary btn-pill btn-edit-details" title="Edit Details & Pinpoint"><i class="bi bi-pencil-square"></i></button>
                             <button class="btn btn-sm btn-outline-danger btn-pill btn-del-court" title="Remove"><i class="bi bi-trash"></i></button>
@@ -760,30 +1121,106 @@ $(function () {
             $('#pendingBanner').toggleClass('d-none', pendingCnt === 0);
             $('#ownerVenuesContainer').html(cardsHtml || '<div class="empty"><i class="bi bi-building"></i>No courts assigned yet. Click "Register Additional Court" to submit one.</div>');
             $('#opCourtId, #wiCourtId').html(opts || '<option value="">No approved courts yet</option>');
+            const prevSelected = $('#ownerMapEditSelect').val();
+            $('#ownerMapEditSelect').html(mapOpts || '<option value="">No courts yet</option>');
+            if (prevSelected && managedCourts.some(c => String(c.court_id) === String(prevSelected))) {
+                $('#ownerMapEditSelect').val(prevSelected);
+            }
             renderOwnerMap();
             if (typeof callback === 'function') callback();
         });
     }
 
+    // Auto-sync STATUS dropdown with AVAILABLE COURTS & TOTAL COURTS so "Open" saves properly
+    $(document).on('change', '.inp-status', function () {
+        const card     = $(this).closest('.venue-card');
+        const status   = $(this).val();
+        const total    = Math.max(1, parseInt(card.find('.inp-total').val(), 10) || 1);
+        const $avail   = card.find('.inp-avail');
+        const curAvail = parseInt($avail.val(), 10) || 0;
+
+        if (status === 'Open') {
+            if (curAvail <= 0) {
+                $avail.val(total);
+            }
+        } else if (status === 'Busy') {
+            if (curAvail <= 0) {
+                $avail.val(total > 1 ? total - 1 : 1);
+            } else if (curAvail >= total && total > 1) {
+                $avail.val(total - 1);
+            }
+        } else if (status === 'Full' || status === 'Closed' || status === 'Maintenance') {
+            $avail.val(0);
+        }
+    });
+
+    $(document).on('input change', '.inp-avail', function () {
+        const card    = $(this).closest('.venue-card');
+        const total   = Math.max(1, parseInt(card.find('.inp-total').val(), 10) || 1);
+        let avail     = parseInt($(this).val(), 10);
+        if (isNaN(avail) || avail < 0) avail = 0;
+        if (avail > total) {
+            avail = total;
+            $(this).val(total);
+        }
+
+        const $status = card.find('.inp-status');
+        const curSt   = $status.val();
+        if (avail === 0 && (curSt === 'Open' || curSt === 'Busy')) {
+            $status.val('Full');
+        } else if (avail > 0 && curSt === 'Full') {
+            $status.val('Open');
+        }
+    });
+
+    $(document).on('input change', '.inp-total', function () {
+        const card   = $(this).closest('.venue-card');
+        const total  = Math.max(1, parseInt($(this).val(), 10) || 1);
+        const $avail = card.find('.inp-avail');
+        const avail  = parseInt($avail.val(), 10) || 0;
+        if (avail > total) {
+            $avail.val(total);
+        }
+    });
+
     $(document).on('click', '.btn-save-court', function () {
-        const card = $(this).closest('.venue-card');
+        const btn    = $(this);
+        const card   = btn.closest('.venue-card');
+        const total  = Math.max(1, parseInt(card.find('.inp-total').val(), 10) || 1);
+        let avail    = Math.max(0, Math.min(total, parseInt(card.find('.inp-avail').val(), 10) || 0));
+        const status = card.find('.inp-status').val();
+
+        if (status === 'Open' && avail <= 0) {
+            avail = total;
+            card.find('.inp-avail').val(avail);
+        } else if (status === 'Full' || status === 'Closed' || status === 'Maintenance') {
+            avail = 0;
+            card.find('.inp-avail').val(0);
+        }
+
+        btn.prop('disabled', true);
         $.ajax({
             url: 'api/courts.php?id=' + card.data('id'), type: 'PUT', contentType: 'application/json',
             data: JSON.stringify({
                 hourly_rate: card.find('.inp-hourly').val(),
                 open_play_fee: card.find('.inp-openfee').val(),
-                available_courts: card.find('.inp-avail').val(),
-                total_courts: card.find('.inp-total').val(),
-                status: card.find('.inp-status').val()
+                available_courts: avail,
+                total_courts: total,
+                status: status
             }),
-            success: (res) => { MP.toast(res.message); loadCourts(); loadLogs(); },
-            error: MP.fail
+            success: (res) => { btn.prop('disabled', false); MP.toast(res.message); loadCourts(); loadLogs(); },
+            error: (xhr) => { btn.prop('disabled', false); MP.fail(xhr); }
         });
     });
 
     $(document).on('click', '.btn-edit-details', function () {
         const c = managedCourts.find(x => String(x.court_id) === String($(this).closest('.venue-card').data('id')));
         if (!c) return;
+        const lat = parseFloat(c.latitude);
+        const lng = parseFloat(c.longitude);
+        const validLat = isWithinMatiBounds(lat, lng) ? lat : MATI_CENTER[0];
+        const validLng = isWithinMatiBounds(lat, lng) ? lng : MATI_CENTER[1];
+
         $('#ecId').val(c.court_id);
         $('#ecTitle').text('Edit: ' + c.court_name);
         $('#ecName').val(c.court_name);
@@ -792,18 +1229,23 @@ $(function () {
         $('#ecPhone').val((c.contact_phone || '').replace(/\D/g, '').slice(0, 11));
         $('#ecOpen').val(String(c.open_time).slice(0, 5));
         $('#ecClose').val(String(c.close_time).slice(0, 5));
-        $('#ecLat').val(c.latitude);
-        $('#ecLng').val(c.longitude);
+        $('#ecLat').val(validLat.toFixed(6));
+        $('#ecLng').val(validLng.toFixed(6));
+        $('#ecGmapsPaste').val('');
+        pendingEditCoords = { lat: validLat, lng: validLng };
+
         const closedArr = (c.closed_days || '').split(',').map(s => s.trim());
         $('.ec-closed-day').each((_, el) => $(el).prop('checked', closedArr.includes(el.value)));
-        const modalEl = document.getElementById('modalEditCourt');
-        bootstrap.Modal.getOrCreateInstance(modalEl).show();
-        setTimeout(() => editPinPicker.ensureInit(parseFloat(c.latitude), parseFloat(c.longitude)), 220);
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('modalEditCourt')).show();
     });
 
     $('#btnSaveDetails').click(function () {
         const phone = $('#ecPhone').val().trim();
         if (phone && !MP.isValidPhPhone(phone)) { MP.toast('Contact number must be 11 digits starting with 09 (numbers only).', false); return; }
+        const lat = parseFloat($('#ecLat').val());
+        const lng = parseFloat($('#ecLng').val());
+        if (!isWithinMatiBounds(lat, lng)) { MP.toast('Map location must be valid and inside Mati City bounds.', false); return; }
+
         const closedDays = $('.ec-closed-day:checked').map((_, el) => el.value).get();
         $.ajax({
             url: 'api/courts.php?id=' + $('#ecId').val(), type: 'PUT', contentType: 'application/json',
@@ -815,8 +1257,8 @@ $(function () {
                 open_time: $('#ecOpen').val(),
                 close_time: $('#ecClose').val(),
                 closed_days: closedDays,
-                latitude: $('#ecLat').val(),
-                longitude: $('#ecLng').val()
+                latitude: parseFloat(lat.toFixed(6)),
+                longitude: parseFloat(lng.toFixed(6))
             }),
             success: (res) => { bootstrap.Modal.getOrCreateInstance(document.getElementById('modalEditCourt')).hide(); MP.toast(res.message); loadCourts(); loadLogs(); },
             error: MP.fail
@@ -828,13 +1270,16 @@ $(function () {
         $.ajax({ url: 'api/courts.php?id=' + $(this).closest('.venue-card').data('id'), type: 'DELETE', success: (res) => { MP.toast(res.message); loadCourts(); loadLogs(); }, error: MP.fail });
     });
 
-    // REGISTER ADDITIONAL COURT (Fixes the red "Request failed." error!)
     $('#btnCreateCourt').click(function () {
         const name = $('#newCourtName').val().trim();
         const addr = $('#newCourtAddr').val().trim();
         const phone = $('#newCourtPhone').val().trim();
+        const lat = parseFloat($('#newCourtLat').val());
+        const lng = parseFloat($('#newCourtLng').val());
+
         if (!name || !addr) { MP.toast('Please enter both Court Name and Barangay / Address in Mati City.', false); return; }
         if (!MP.isValidPhPhone(phone)) { MP.toast('Contact number must be exactly 11 digits starting with 09 (numbers only).', false); $('#newCourtPhone').focus(); return; }
+        if (!isWithinMatiBounds(lat, lng)) { MP.toast('Please set a valid map pinpoint inside Mati City.', false); return; }
 
         const closedDays = $('.add-closed-day:checked').map((_, el) => el.value).get();
         const amenities = $('.add-amenity:checked').map((_, el) => el.value).get();
@@ -843,7 +1288,7 @@ $(function () {
         const done = (msg) => {
             btn.prop('disabled', false);
             bootstrap.Modal.getOrCreateInstance(document.getElementById('modalAddCourt')).hide();
-            $('#newCourtName, #newCourtAddr, #newCourtPhone, #newCourtPhotos').val('');
+            $('#newCourtName, #newCourtAddr, #newCourtPhone, #newCourtPhotos, #addGmapsPaste').val('');
             $('.add-closed-day').prop('checked', false);
             MP.toast(msg);
             loadCourts(); loadLogs();
@@ -863,8 +1308,8 @@ $(function () {
                 open_play_fee: $('#newCourtFee').val(),
                 closed_days: closedDays,
                 amenities: amenities,
-                latitude: $('#newCourtLat').val(),
-                longitude: $('#newCourtLng').val()
+                latitude: parseFloat(lat.toFixed(6)),
+                longitude: parseFloat(lng.toFixed(6))
             }),
             success: (res) => {
                 const photoFiles = $('#newCourtPhotos')[0].files;
@@ -879,7 +1324,6 @@ $(function () {
         });
     });
 
-    // PHOTOS
     function renderPhotoManagerModal(courtId) {
         const c = managedCourts.find(x => String(x.court_id) === String(courtId));
         if (!c) return;
@@ -923,7 +1367,6 @@ $(function () {
         $.ajax({ url: 'api/court_photos.php?id=' + $(this).data('pid'), type: 'DELETE', success: (res) => { MP.toast(res.message); loadCourts(() => renderPhotoManagerModal(activePhotoCourtId)); }, error: MP.fail });
     });
 
-    // OPEN PLAY SESSIONS & PARTICIPANTS ROSTER
     function loadSessions() {
         $.getJSON('api/sessions.php', { scope: 'manage' }, function (res) {
             allSessions = res.data || [];
@@ -999,7 +1442,6 @@ $(function () {
         });
     }
 
-    // Initial Loads + Real-Time Live Sync (Zero-Refresh!)
     loadCourts();
     loadBookings();
     loadSessions();
