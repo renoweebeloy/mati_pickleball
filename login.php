@@ -87,6 +87,34 @@ $rememberedEmail = $_COOKIE['pickle_remember_email'] ?? '';
         .owner-box{background:#f7faf0;border:1.5px dashed #c7dc9a;border-radius:16px;padding:16px;margin-bottom:14px}
         .owner-box .form-control,.owner-box .form-select{padding-left:.9rem}
 
+        /* ---------- barangay autosuggest ---------- */
+        .brgy-suggest-wrap{position:relative}
+        .brgy-suggest-list{
+            display:none;
+            position:absolute;
+            top:100%;
+            left:0;
+            right:0;
+            z-index:1080;
+            background:#fff;
+            border:1.5px solid #cbd5e1;
+            border-radius:12px;
+            max-height:260px;
+            overflow-y:auto;
+            box-shadow:0 12px 28px rgba(15,23,42,.18);
+            margin-top:4px;
+        }
+        .brgy-suggest-item{
+            display:flex;
+            align-items:flex-start;
+            gap:10px;
+            padding:9px 12px;
+            cursor:pointer;
+            border-bottom:1px solid #f1f5f9;
+            transition:background .12s;
+        }
+        .brgy-suggest-item:hover{background:#f0fdf4}
+
         /* ---------- password rules ---------- */
         .pw-meter{height:6px;background:#e8edf5;border-radius:99px;overflow:hidden;margin:10px 0 4px}
         .pw-meter span{display:block;height:100%;width:0;border-radius:99px;background:#ef4444;transition:width .25s,background .25s}
@@ -171,7 +199,7 @@ $rememberedEmail = $_COOKIE['pickle_remember_email'] ?? '';
                 </div>
 
                 <button id="btnLogin" class="btn btn-lime w-100">
-                    <span class="spinner-border spinner-border-sm spin me-2"></span><span class="txt"><i class="bi bi-box-arrow-in-right me-1"></i> Sign In</span>
+                    <span class="spinner-border spinner-border-sm spin me-2"></span><span class="txt"><i class="bi bi-box-arrow-in-right me-1"></i> Log In</span>
                 </button>
 
                 <div class="text-center mt-4 small">
@@ -202,7 +230,7 @@ $rememberedEmail = $_COOKIE['pickle_remember_email'] ?? '';
                     </div>
                     <div class="col-md-6">
                         <label class="form-label" for="regPhone">Phone number</label>
-                        <div class="field"><i class="bi bi-telephone lead"></i><input type="text" id="regPhone" class="form-control" autocomplete="tel" placeholder="09xxxxxxxxx"></div>
+                        <div class="field"><i class="bi bi-telephone lead"></i><input type="text" id="regPhone" class="form-control" autocomplete="tel" maxlength="11" inputmode="numeric" placeholder="09xxxxxxxxx"></div>
                     </div>
                     <div class="col-md-6">
                         <label class="form-label" for="regSkill">Skill level</label>
@@ -221,12 +249,16 @@ $rememberedEmail = $_COOKIE['pickle_remember_email'] ?? '';
                     <div class="small fw-bold text-success mb-3"><i class="bi bi-geo-alt-fill me-1"></i>Pickleball court registration details</div>
                     <div class="row g-2 mb-2">
                         <div class="col-md-6">
-                            <label class="form-label">Court venue name *</label>
+                            <label class="form-label" for="regCourtName">Court venue name *</label>
                             <input type="text" id="regCourtName" class="form-control form-control-sm" placeholder="Court Venue Name">
                         </div>
-                        <div class="col-md-6">
-                            <label class="form-label">Location in City of Mati *</label>
-                            <input type="text" id="regCourtAddr" class="form-control form-control-sm" placeholder="Barangay, City of Mati">
+                        <div class="col-md-6 brgy-suggest-wrap">
+                            <label class="form-label" for="regCourtAddr">Location in City of Mati *</label>
+                            <input type="text" id="regCourtAddr" class="form-control form-control-sm" autocomplete="off" placeholder="Click or type any Mati barangay...">
+                            <input type="hidden" id="regBarangay" value="Central">
+                            <input type="hidden" id="regLat" value="6.9551">
+                            <input type="hidden" id="regLng" value="126.2166">
+                            <div id="regBrgySuggest" class="brgy-suggest-list"></div>
                         </div>
                     </div>
                     <div class="row g-2 mb-2">
@@ -276,7 +308,7 @@ $rememberedEmail = $_COOKIE['pickle_remember_email'] ?? '';
                     <span class="spinner-border spinner-border-sm spin me-2"></span><span class="txt"><i class="bi bi-person-plus-fill me-1"></i> Create Account</span>
                 </button>
                 <div class="text-center mt-3 small">
-                    Already have an account? <a href="#" id="linkShowLogin" class="fw-bold text-primary text-decoration-none">Back to Sign In</a>
+                    Already have an account? <a href="#" id="linkShowLogin" class="fw-bold text-primary text-decoration-none">Back to Log In</a>
                 </div>
             </div>
         </div>
@@ -285,8 +317,40 @@ $rememberedEmail = $_COOKIE['pickle_remember_email'] ?? '';
 
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script>
+const MATI_BARANGAYS_LIST = [
+    { name: 'Badas', full: 'Barangay Badas, City of Mati, Davao Oriental', lat: 6.9125, lng: 126.2580 },
+    { name: 'Bobon', full: 'Barangay Bobon, City of Mati, Davao Oriental', lat: 6.8660, lng: 126.2830 },
+    { name: 'Buso', full: 'Barangay Buso, City of Mati, Davao Oriental', lat: 6.9920, lng: 126.2410 },
+    { name: 'Cabuaya', full: 'Barangay Cabuaya, City of Mati, Davao Oriental', lat: 6.7220, lng: 126.2220 },
+    { name: 'Central', full: 'Barangay Central (Poblacion), City of Mati, Davao Oriental', lat: 6.9551, lng: 126.2166 },
+    { name: 'Culian', full: 'Barangay Culian, City of Mati, Davao Oriental', lat: 7.0320, lng: 126.2450 },
+    { name: 'Dahican', full: 'Barangay Dahican, City of Mati, Davao Oriental', lat: 6.9355, lng: 126.2630 },
+    { name: 'Danao', full: 'Barangay Danao, City of Mati, Davao Oriental', lat: 6.9680, lng: 126.1850 },
+    { name: 'Dawan', full: 'Barangay Dawan, City of Mati, Davao Oriental', lat: 6.9190, lng: 126.1590 },
+    { name: 'Don Enrique Lopez', full: 'Barangay Don Enrique Lopez, City of Mati, Davao Oriental', lat: 6.9880, lng: 126.2080 },
+    { name: 'Don Martin Marundan', full: 'Barangay Don Martin Marundan, City of Mati, Davao Oriental', lat: 6.9608, lng: 126.2645 },
+    { name: 'Don Salvador Lopez, Sr.', full: 'Barangay Don Salvador Lopez, Sr., City of Mati, Davao Oriental', lat: 7.0480, lng: 126.2050 },
+    { name: 'Langka', full: 'Barangay Langka, City of Mati, Davao Oriental', lat: 6.9050, lng: 126.1920 },
+    { name: 'Lawigan', full: 'Barangay Lawigan, City of Mati, Davao Oriental', lat: 6.8190, lng: 126.2980 },
+    { name: 'Libudon', full: 'Barangay Libudon, City of Mati, Davao Oriental', lat: 6.9520, lng: 126.1780 },
+    { name: 'Luban', full: 'Barangay Luban, City of Mati, Davao Oriental', lat: 6.6780, lng: 126.2120 },
+    { name: 'Macambol', full: 'Barangay Macambol, City of Mati, Davao Oriental', lat: 6.7740, lng: 126.2010 },
+    { name: 'Mamali', full: 'Barangay Mamali, City of Mati, Davao Oriental', lat: 6.8850, lng: 126.2240 },
+    { name: 'Matiao', full: 'Barangay Matiao, City of Mati, Davao Oriental', lat: 6.9510, lng: 126.2090 },
+    { name: 'Mayo', full: 'Barangay Mayo, City of Mati, Davao Oriental', lat: 7.0150, lng: 126.2780 },
+    { name: 'Sainz', full: 'Barangay Sainz, City of Mati, Davao Oriental', lat: 6.9586, lng: 126.2199 },
+    { name: 'Sanghay', full: 'Barangay Sanghay, City of Mati, Davao Oriental', lat: 6.9420, lng: 126.1880 },
+    { name: 'Tagabakid', full: 'Barangay Tagabakid, City of Mati, Davao Oriental', lat: 7.0220, lng: 126.2620 },
+    { name: 'Tagbinonga', full: 'Barangay Tagbinonga, City of Mati, Davao Oriental', lat: 6.7540, lng: 126.2160 },
+    { name: 'Taguibo', full: 'Barangay Taguibo, City of Mati, Davao Oriental', lat: 7.0410, lng: 126.2290 },
+    { name: 'Tamisan', full: 'Barangay Tamisan, City of Mati, Davao Oriental', lat: 6.8420, lng: 126.2890 }
+];
+
 $(function () {
     /* ---------- helpers ---------- */
+    function escHtml(s) {
+        return String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
     function notify(msg, type) {
         const icon = type === 'success' ? 'bi-check-circle-fill' : (type === 'danger' ? 'bi-exclamation-triangle-fill' : 'bi-info-circle-fill');
         $('#alertBox').removeClass('d-none alert-success alert-danger alert-info').addClass('alert-' + type)
@@ -294,11 +358,101 @@ $(function () {
     }
     function setLoading($btn, on) { $btn.prop('disabled', on).toggleClass('loading', on); }
 
+    /* ---------- strict 11-digit PH phone input (digits only) ---------- */
+    $('#regPhone').on('input', function () {
+        this.value = this.value.replace(/\D/g, '').slice(0, 11);
+    });
+
+    /* ---------- City of Mati 26 Barangays Autosuggest ---------- */
+    (function initRegBarangayAutosuggest() {
+        const $input  = $('#regCourtAddr');
+        const $list   = $('#regBrgySuggest');
+        const $brgy   = $('#regBarangay');
+        const $lat    = $('#regLat');
+        const $lng    = $('#regLng');
+
+        function renderBrgyList(query, showAll = false) {
+            const q = (query || '').toLowerCase().trim();
+            const isExactFull = MATI_BARANGAYS_LIST.some(b => b.full.toLowerCase() === q);
+            const matches = (!q || showAll || isExactFull)
+                ? MATI_BARANGAYS_LIST
+                : MATI_BARANGAYS_LIST.filter(b =>
+                    b.name.toLowerCase().includes(q) || b.full.toLowerCase().includes(q)
+                  );
+
+            if (!matches.length) {
+                $list.html('<div class="p-2 small text-muted">No matching Mati City barangay found.</div>').show();
+                return;
+            }
+
+            const header = `<div class="px-3 py-1 bg-light border-bottom small fw-bold text-muted" style="position:sticky;top:0;z-index:2;">Showing ${matches.length} of ${MATI_BARANGAYS_LIST.length} Mati City Barangays</div>`;
+            const items = matches.map(b => `
+                <div class="brgy-suggest-item" data-name="${escHtml(b.name)}">
+                    <i class="bi bi-geo-alt-fill text-danger mt-1"></i>
+                    <div>
+                        <div class="fw-bold text-dark" style="font-size:.84rem;line-height:1.2">Barangay ${escHtml(b.name)}</div>
+                        <div class="text-muted" style="font-size:.73rem">${escHtml(b.full)}</div>
+                    </div>
+                </div>
+            `).join('');
+
+            $list.html(header + items).show();
+        }
+
+        $input.on('focus click', function () {
+            renderBrgyList($(this).val(), true);
+        });
+
+        $input.on('input', function () {
+            const val = $(this).val();
+            renderBrgyList(val, false);
+            const found = MATI_BARANGAYS_LIST.find(b => val.toLowerCase().includes(b.name.toLowerCase()));
+            if (found) {
+                $brgy.val(found.name);
+                $lat.val(found.lat);
+                $lng.val(found.lng);
+            }
+        });
+
+        $list.on('mousedown', '.brgy-suggest-item', function (e) {
+            e.preventDefault();
+            const item = MATI_BARANGAYS_LIST.find(b => b.name === $(this).data('name'));
+            if (!item) return;
+            $input.val(item.full);
+            $brgy.val(item.name);
+            $lat.val(item.lat);
+            $lng.val(item.lng);
+            $list.hide();
+        });
+
+        $(document).on('click', function (e) {
+            if (!$(e.target).closest('#regCourtAddr, #regBrgySuggest').length) {
+                $list.hide();
+            }
+        });
+    })();
+
     /* ---------- switch Sign In / Create Account ---------- */
-    function showLogin() { $('#registerBox').hide(); $('#loginBox').show(); $('#alertBox').addClass('d-none'); }
-    function showRegister() { $('#loginBox').hide(); $('#registerBox').show(); $('#alertBox').addClass('d-none'); }
+    function showLogin() {
+        $('#registerBox').hide();
+        $('#loginBox').show();
+        $('#alertBox').addClass('d-none');
+        document.title = 'Sign In | MatiPickle — City of Mati Pickleball Platform';
+    }
+    function showRegister() {
+        $('#loginBox').hide();
+        $('#registerBox').show();
+        $('#alertBox').addClass('d-none');
+        document.title = 'Register | MatiPickle — City of Mati Pickleball Platform';
+    }
     $('#linkShowLogin').click(function (e) { e.preventDefault(); showLogin(); });
     $('#linkShowReg').click(function (e) { e.preventDefault(); showRegister(); });
+
+    // Open Register form directly when clicking the Register button (?mode=register or #register)
+    const authParams = new URLSearchParams(window.location.search);
+    if (authParams.get('mode') === 'register' || window.location.hash === '#register') {
+        showRegister();
+    }
 
     /* ---------- show / hide password ---------- */
     $(document).on('click', '.eye', function () {
@@ -367,9 +521,11 @@ $(function () {
     $('#btnRegister').click(function () {
         const $btn = $(this);
         const role = $('#regRole').val(), pw = $('#regPassword').val(), email = $('#regEmail').val().trim();
+        const phone = $('#regPhone').val().trim();
 
         if (!$('#regName').val().trim()) { notify('Please enter your full name.', 'danger'); return; }
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { notify('Please enter a valid email address.', 'danger'); return; }
+        if (phone && !/^09\d{9}$/.test(phone)) { notify('Phone number must be 11 digits starting with 09.', 'danger'); $('#regPhone').focus(); return; }
         if (role === 'owner' && (!$('#regCourtName').val().trim() || !$('#regCourtAddr').val().trim())) { notify('Please enter your court name and location in the City of Mati.', 'danger'); return; }
         if (!pwValid(pw)) { notify('Password must be at least 8 characters, with 1 capital letter and 1 symbol (e.g. @).', 'danger'); $('#regPassword').focus(); return; }
         if (pw !== $('#regPassword2').val()) { notify('Passwords do not match.', 'danger'); $('#regPassword2').focus(); return; }
@@ -381,11 +537,14 @@ $(function () {
                 action: 'register',
                 full_name: $('#regName').val().trim(),
                 email: email,
-                phone: $('#regPhone').val().trim(),
+                phone: phone,
                 skill_level: $('#regSkill').val(),
                 role: role,
                 court_name: $('#regCourtName').val().trim(),
+                barangay: $('#regBarangay').val(),
                 court_address: $('#regCourtAddr').val().trim(),
+                latitude: $('#regLat').val(),
+                longitude: $('#regLng').val(),
                 total_courts: $('#regTotalCourts').val(),
                 hourly_rate: $('#regHourlyRate').val(),
                 open_play_fee: $('#regOpenFee').val(),
@@ -402,7 +561,11 @@ $(function () {
                 showLogin();
                 notify(res.message, 'success');
             },
-            error: (xhr) => { setLoading($btn, false); notify(xhr.responseJSON?.message || 'Registration failed.', 'danger'); }
+            error: (xhr) => {
+                setLoading($btn, false);
+                const fallback = (xhr.responseText || '').replace(/<[^>]+>/g, ' ').trim().slice(0, 180);
+                notify(xhr.responseJSON?.message || fallback || 'Registration failed.', 'danger');
+            }
         });
     });
 });
